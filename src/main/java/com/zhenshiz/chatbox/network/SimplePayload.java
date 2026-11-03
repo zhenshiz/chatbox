@@ -38,10 +38,15 @@ public record SimplePayload(String name, String value) implements CustomPacketPa
     );
 
     public static void execute(SimplePayload payload, ClientPlayNetworking.Context context) {
-        if (handlersS2C.containsKey(payload.name)) handlersS2C.get(payload.name).accept(payload.value);
+        if (handlersS2C.containsKey(payload.name)) {
+            // 正常的服务端对话优先于临时编辑器会话。
+            com.zhenshiz.chatbox.editor.EditorPreview.stop();
+            handlersS2C.get(payload.name).accept(payload.value);
+        }
     }
 
     public static void execute(SimplePayload payload, ServerPlayNetworking.Context context) {
+        if (!com.zhenshiz.chatbox.editor.EditorDebugServer.permitsAction(context.player())) return;
         if (handlersC2S.containsKey(payload.name))
             handlersC2S.get(payload.name).accept(context.player(), payload.value);
     }
@@ -67,11 +72,16 @@ public record SimplePayload(String name, String value) implements CustomPacketPa
 
     public static void handleOnClient(SimplePayload packet) {
         ChatBox.PLATFORM.runOnClient(() -> {
-            if (handlersS2C.containsKey(packet.name)) handlersS2C.get(packet.name).accept(packet.value);
+            if (handlersS2C.containsKey(packet.name)) {
+                // 正常的服务端对话优先于临时编辑器会话。
+                com.zhenshiz.chatbox.editor.EditorPreview.stop();
+                handlersS2C.get(packet.name).accept(packet.value);
+            }
         });
     }
 
     public static void handleOnServer(ServerPlayer player, SimplePayload packet) {
+        if (!com.zhenshiz.chatbox.editor.EditorDebugServer.permitsAction(player)) return;
         if (handlersC2S.containsKey(packet.name))
             player.server.execute(() -> handlersC2S.get(packet.name).accept(player, packet.value));
     }*///?}
@@ -173,7 +183,10 @@ public record SimplePayload(String name, String value) implements CustomPacketPa
     private static void onPlayerSkipChat(ServerPlayer player, ResourceLocation rl, String group, int index) {
         if (index != -1) {
             playerDialogue.put(player.getUUID(), new DialogData(rl, group, index));
-            var dialog = ChatBoxDialoguesLoader.parsedDialogues.get(rl).dialogues.get(group).get(index);
+            var model = com.zhenshiz.chatbox.editor.EditorDebugServer.dialogue(player, rl);
+            var frames = model == null ? null : model.dialogues.get(group);
+            if (frames == null || index < 0 || index >= frames.size()) return;
+            var dialog = frames.get(index);
             if (dialog.command != null) ComponentEvent.executeCommands(player, dialog.command);
 
             var options = dialog.options;

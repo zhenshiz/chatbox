@@ -28,6 +28,7 @@ public record SendClickEvent(String typeId, String value) implements CustomPacke
     public @NotNull Type<? extends CustomPacketPayload> type() {return TYPE;}
 
     public static void execute(SendClickEvent payload, ServerPlayNetworking.Context context) {
+        if (!com.zhenshiz.chatbox.editor.EditorDebugServer.permitsAction(context.player())) return;
         EventExecutor.EXECUTORS.get(payload.typeId()).executeOnServer(context.player(), payload.value());
     }
 }//?} else {
@@ -47,6 +48,7 @@ public record SendClickEvent(String typeId, String value) implements CustomPacke
     }
 
     public static void handleOnServer(ServerPlayer player, SendClickEvent packet) {
+        if (!com.zhenshiz.chatbox.editor.EditorDebugServer.permitsAction(player)) return;
         EventExecutor.EXECUTORS.get(packet.name()).executeOnServer(player, packet.value());
     }
 }*///?}

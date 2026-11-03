@@ -1,6 +1,7 @@
 package com.zhenshiz.chatbox.network;
 
 //? fabric {
+import com.zhenshiz.chatbox.editor.EditorFilePayload;
 import com.zhenshiz.chatbox.network.c2s.SendClickEvent;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
     //? >= 1.21 {
@@ -21,18 +22,21 @@ public class Packets {
 
         ServerPlayNetworking.registerGlobalReceiver(SimplePayload.TYPE, SimplePayload::execute);
         ServerPlayNetworking.registerGlobalReceiver(SendClickEvent.TYPE, SendClickEvent::execute);
+
+        PayloadTypeRegistry.playC2S().register(EditorFilePayload.TYPE, EditorFilePayload.CODEC);
+        PayloadTypeRegistry.playS2C().register(EditorFilePayload.TYPE, EditorFilePayload.CODEC);
+        ServerPlayNetworking.registerGlobalReceiver(EditorFilePayload.TYPE, EditorFilePayload::execute);
         //?} else {
         /*ServerPlayNetworking.registerGlobalReceiver(SendClickEvent.ID, (server, player, h, buf, r) -> SendClickEvent.handleOnServer(player, SendClickEvent.decode(buf)));
         ServerPlayNetworking.registerGlobalReceiver(SimplePayload.ID, (server, player, h, buf, r) -> SimplePayload.handleOnServer(player, SimplePayload.decode(buf)));
+        ServerPlayNetworking.registerGlobalReceiver(EditorFilePayload.ID, (server, player, h, buf, r) -> EditorFilePayload.handleOnServer(player, EditorFilePayload.decode(buf)));
         *///?}
     }
 }//?}
 
-//? neoforge {
-//?}
-
 //? forge {
 /*import com.zhenshiz.chatbox.ChatBox;
+import com.zhenshiz.chatbox.editor.EditorFilePayload;
 import com.zhenshiz.chatbox.network.c2s.SendClickEvent;
 import com.zhenshiz.chatbox.network.s2c.ChatBoxPayload;
 import net.minecraft.server.level.ServerPlayer;
@@ -72,6 +76,15 @@ public class Packets {
             ctx.get().enqueueWork(() -> {
                 ServerPlayer sender = ctx.get().getSender();
                 if (sender != null) SendClickEvent.handleOnServer(sender, packet);
+            });
+            ctx.get().setPacketHandled(true);
+        });
+
+        CHANNEL.registerMessage(nextId(), EditorFilePayload.class, EditorFilePayload::encode, EditorFilePayload::decode, (packet, ctx) -> {
+            ctx.get().enqueueWork(() -> {
+                ServerPlayer sender = ctx.get().getSender();
+                if (sender != null) EditorFilePayload.handleOnServer(sender, packet);
+                else EditorFilePayload.handleOnClient(packet);
             });
             ctx.get().setPacketHandled(true);
         });

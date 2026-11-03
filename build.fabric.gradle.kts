@@ -29,6 +29,7 @@ jsonlang {
 }
 
 repositories {
+    mavenCentral()
     mavenLocal()
     maven("https://maven.parchmentmc.org") { name = "ParchmentMC" }
     maven("https://maven.shedaniel.me/")
@@ -58,8 +59,9 @@ dependencies {
     modImplementation("maven.modrinth:watermedia:${property("deps.watermedia")}")
     modCompileOnly("curse.maven:watermedia-869524:8519098")
 
-    include("org.mvel:mvel2:2.5.0.Final")
-    implementation("org.mvel:mvel2:2.5.0.Final")
+    include(implementation("org.mvel:mvel2:2.5.0.Final") {})
+
+    include(implementation("org.java-websocket:Java-WebSocket:1.6.0") { isTransitive = false })
 
     modCompileOnly("curse.maven:apricityui-1470115:${property("deps.apricityui")}")
 

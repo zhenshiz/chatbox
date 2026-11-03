@@ -292,6 +292,7 @@ public class ChatBoxCommandUtil {
     //? forge
     /*@HideFromJS*/
     public static void simplePayloadC2S(String name, String value) {
+        if (com.zhenshiz.chatbox.editor.EditorPreviewState.isActive()) return;
         ChatBox.PLATFORM.sendToServer(new SimplePayload(name, value));
     }
     //? forge

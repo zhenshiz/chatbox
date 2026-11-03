@@ -21,6 +21,12 @@ public class MinecraftMixin {
         }
     }
 
+    //? fabric {
+    @Inject(method = "runTick", at = @At(value = "INVOKE", target = "Lnet/minecraft/util/profiling/ProfilerFiller;pop()V", shift = At.Shift.AFTER, ordinal = 4))
+    private void renderFramePost(boolean renderLevel, CallbackInfo ci) {
+        com.zhenshiz.chatbox.editor.EditorBridgeClient.renderFrame();
+    }//?}
+
     //? forge {
     /*@Inject(method = "setScreen", at = @At(value = "HEAD"), cancellable = true)
     private void setScreen(Screen screen, CallbackInfo ci) {

@@ -14,6 +14,7 @@ jsonlang {
 }
 
 repositories {
+    mavenCentral()
     maven("https://maven.parchmentmc.org") { name = "ParchmentMC" }
     maven("https://maven.shedaniel.me/") { name = "Cloth Config API" }
     maven("https://api.modrinth.com/maven") {name = "Modrinth"}
@@ -26,8 +27,9 @@ dependencies {
     modImplementation("maven.modrinth:watermedia:${property("deps.watermedia")}")
     modCompileOnly("curse.maven:watermedia-869524:8519098")
 
-    jarJar("org.mvel:mvel2:2.5.0.Final")
-    implementation("org.mvel:mvel2:2.5.0.Final")
+    jarJar(implementation("org.mvel:mvel2:2.5.0.Final") {})
+
+    jarJar(implementation("org.java-websocket:Java-WebSocket:1.6.0") { isTransitive = false })
 
     modCompileOnly("curse.maven:apricityui-1470115:${property("deps.apricityui")}")
 

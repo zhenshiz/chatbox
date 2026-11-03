@@ -9,7 +9,9 @@
     "SimpleCriterionTriggerMixin"
   ],
   "client": [
+    "client.BuiltInPackSourceMixin",
     "client.KeyboardHandlerMixin",
+    "client.LanguageMixin",
     "client.MinecraftMixin",
     "client.MouseHandlerMixin",
     "client.ScreenMixin"

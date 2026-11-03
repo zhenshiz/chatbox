@@ -261,7 +261,10 @@ public class RenderUtil {
         }
     }
 
-    public static String translated(String key) {return Language.getInstance().getOrDefault(key);}
+    public static String translated(String key) {
+        String draft = com.zhenshiz.chatbox.editor.EditorPreview.translation(key);
+        return draft == null ? Language.getInstance().getOrDefault(key) : draft;
+    }
 
     //util
 
@@ -270,6 +273,7 @@ public class RenderUtil {
         brightness = brightness / 100f;
         guiGraphics.setColor(brightness, brightness, brightness, opacity / 100f);
         runnable.run();
+        guiGraphics.setColor(1, 1, 1, 1);
         RenderSystem.disableBlend();
     }
 
