@@ -5,3 +5,5 @@ accessible field net/minecraft/client/sounds/SoundManager soundEngine Lnet/minec
 accessible field net/minecraft/client/sounds/SoundEngine instanceToChannel Ljava/util/Map;
 accessible method net/minecraft/client/sounds/SoundEngine tickNonPaused ()V
 accessible field net/minecraft/client/resources/language/ClientLanguage storage Ljava/util/Map;
+accessible field net/minecraft/network/chat/MutableComponent contents Lnet/minecraft/network/chat/ComponentContents;
+mutable field net/minecraft/network/chat/MutableComponent contents Lnet/minecraft/network/chat/ComponentContents;
