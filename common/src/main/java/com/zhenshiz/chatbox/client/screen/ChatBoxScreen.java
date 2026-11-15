@@ -13,12 +13,15 @@ import lombok.Getter;
 import lombok.Setter;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.ActiveTextCollector;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.Style;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.FormattedCharSequence;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 import org.lwjgl.glfw.GLFW;
@@ -279,6 +282,7 @@ public class ChatBoxScreen extends Screen {
     protected boolean showKeyPromptInScreen() {return debug;}
 
     public void renderInner(GuiGraphicsExtractor guiGraphics, int pMouseX, int pMouseY, float pPartialTick, boolean isScreen) {
+        renderedTexts.clear();
         if (!renderStarted) { renderStarted = true; fireEvent("ON_START"); }
         long currentTime = System.currentTimeMillis();
         boolean shouldUpdatePortrait = Math.abs(currentTime - lastUpdateTime) >= updateDuration;
@@ -341,6 +345,7 @@ public class ChatBoxScreen extends Screen {
                 }
             }
         }
+        acceptHoverStyle(pMouseX, pMouseY, guiGraphics);
     }
 
     public boolean shouldGotoNext() {
@@ -392,6 +397,11 @@ public class ChatBoxScreen extends Screen {
             }
 
             dialogBoxClick();
+        }
+        var style = getComponentStyleAt((int) mouseButtonEvent.x(), (int) mouseButtonEvent.y());
+        if (style != null && style.getClickEvent() != null) {
+            defaultHandleGameClickEvent(style.getClickEvent(), minecraft, this);
+            return true;
         }
         return super.mouseClicked(mouseButtonEvent, bl);
     }
@@ -491,7 +501,6 @@ public class ChatBoxScreen extends Screen {
         if (hideDialogBox) return; //如果隐藏对话框，则不tick
         if (!shouldGotoNext()) fastForward = false;
 
-        dialogBox.tick();
         if (shouldFastForward()) { dialogBoxClick(); return; }
         // MC不在暂停游戏时tick声音，那我自己tick一下
         SoundUtil.tickWhenPaused();
@@ -529,5 +538,33 @@ public class ChatBoxScreen extends Screen {
 
     @Override
     public void extractBackground(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+    }
+
+    record RenderedText(int x, int y, FormattedCharSequence text) {}
+    final List<RenderedText> renderedTexts = new ArrayList<>();
+
+    public void addRenderedText(int x, int y, FormattedCharSequence text) {
+        renderedTexts.add(new RenderedText(x, y, text));
+    }
+
+    private void acceptHoverStyle(int x, int y, GuiGraphicsExtractor extractor) {
+        var finder = extractor.textRenderer();
+        for (int i = renderedTexts.size() - 1; i >= 0; i--) {
+            var text = renderedTexts.get(i);
+            if (text.y() <= y && y <= text.y() + font.lineHeight) finder.accept(text.x(), text.y(), text.text());
+        }
+    }
+
+    private Style getComponentStyleAt(int x, int y) {
+        var font = minecraft.font;
+        var finder = new ActiveTextCollector.ClickableStyleFinder(minecraft.font, x, y);
+        for (int i = renderedTexts.size() - 1; i >= 0; i--) {
+            var text = renderedTexts.get(i);
+            if (text.y() <= y && y <= text.y() + font.lineHeight) {
+                finder.accept(text.x(), text.y(), text.text());
+                if (finder.result() != null) return finder.result();
+            }
+        }
+        return null;
     }
 }

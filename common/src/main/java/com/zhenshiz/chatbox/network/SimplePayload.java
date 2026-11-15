@@ -152,19 +152,6 @@ public record SimplePayload(String name, String value) implements CustomPacketPa
             if (frames == null || index < 0 || index >= frames.size()) return;
             var dialog = frames.get(index);
             if (dialog.command != null) ComponentEvent.executeCommands(player, dialog.command);
-
-            /*var dialogBox = dialog.dialogBox;
-            String parsedName = null; String parsedText = null;
-            var name = dialogBox.name; var text = dialogBox.text;
-            if (!name.isEmpty()) {
-                parsedName = parsePlaceholders(player, name);
-                if (parsedName.equals(name)) parsedName = null;
-            }
-            if (!text.isEmpty()) {
-                parsedText = parsePlaceholders(player, text);
-                if (parsedText.equals(text)) parsedText = null;
-            }
-            if (parsedName != null || parsedText != null) serverSetDialogBox(player, parsedName, parsedText);*/
         } else playerDialogue.remove(player.getUUID());
         ChatBox.PLATFORM.postSkipChatEvent(player, rl, group, index, serverGetChatTargets(player));
     }
