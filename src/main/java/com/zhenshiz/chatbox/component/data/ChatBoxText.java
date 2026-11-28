@@ -27,10 +27,10 @@ import java.util.regex.Pattern;
 
 @Accessors(chain = true)
 public class ChatBoxText {
+    static final Pattern RUBY_PATTERN = Pattern.compile("<ruby\\s+(\\d+)\\s+([^>]*)>");
+    public static final Runnable NO_OP = () -> {};
     public static final JsonElement EMPTY = new JsonPrimitive("");
     public static final ChatBoxText EMPTY_TEXT = new ChatBoxText(EMPTY, false);
-    public static final Runnable NO_OP = () -> {};
-    static final Pattern RUBY_PATTERN = Pattern.compile("<ruby\\s+(\\d+)\\s+([^>]*)>");
 
     final JsonElement original;
     @Nullable MutableComponent component;
@@ -101,6 +101,10 @@ public class ChatBoxText {
     public static ChatBoxText of(JsonElement original) {return of(original, false);}
     public static ChatBoxText of(JsonElement original, boolean typewriter) {
         if (original == null || original.isJsonNull() || original.equals(EMPTY)) return EMPTY_TEXT;
+        if (original.isJsonPrimitive()) {
+            var s = RenderUtil.translated(original.getAsString());
+            if (s.startsWith("{") && s.endsWith("}")) try { return of(s, typewriter); } catch (Exception ignored) {}
+        }
         return new ChatBoxText(original, typewriter);
     }
 
@@ -212,8 +216,7 @@ public class ChatBoxText {
     }
 
     private static String getLiteralOrEmpty(ComponentContents contents) {
-        if (contents instanceof PlainTextContents plainText) return plainText.text();
-        return "";
+        return contents instanceof PlainTextContents plainText ? plainText.text() : "";
     }
 
     private static PlainTextContents createLiteral(String text) {

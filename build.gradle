@@ -15,6 +15,11 @@ repositories {
     mavenLocal()
 
     maven {
+        url = uri("${rootDir}/libs")
+        content { includeGroup("local") }
+    }
+
+    maven {
         name = "Latvian"
         url = "https://maven.latvian.dev/releases"
         content {
@@ -105,7 +110,7 @@ dependencies {
     compileOnly "software.bernie.geckolib:geckolib-neoforge-${minecraft_version}:${geckolib_version}"
     compileOnly "maven.modrinth:terra-entity:${terra_entity_version}"
     compileOnly "maven.modrinth:watermedia:${watermedia_version}"
-    compileOnly "curse.maven:watermedia-869524:8519098"
+    implementation "local:ApricityMedia:neoforge-1.21.1-0.0.7"
 }
 
 var generateModMetadata = tasks.register("generateModMetadata", ProcessResources) {

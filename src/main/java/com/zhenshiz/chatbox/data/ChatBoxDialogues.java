@@ -123,7 +123,7 @@ public class ChatBoxDialogues {
             public Boolean removeOnNext = true;
 
             public com.zhenshiz.chatbox.component.video.Video setVideo() {
-                if (ChatBox.useWaterMediaV3 == null) return null;
+                if (!com.zhenshiz.chatbox.component.video.Video.usable) return null;
                 URI uri;
                 File file = new File(FMLPaths.GAMEDIR.get().toFile(), path);
                 if (!file.exists()) file = new File(path);
@@ -133,9 +133,7 @@ public class ChatBoxDialogues {
                 } catch (URISyntaxException e) {
                     return null;
                 }
-                return ChatBox.useWaterMediaV3 ?
-                        new com.zhenshiz.chatbox.component.video.V3(uri).ofVideo(this) :
-                        new com.zhenshiz.chatbox.component.video.V2(uri).ofVideo(this);
+                return com.zhenshiz.chatbox.component.video.Video.ofVideo(uri, this);
             }
 
             private static String completeBV(String path) {

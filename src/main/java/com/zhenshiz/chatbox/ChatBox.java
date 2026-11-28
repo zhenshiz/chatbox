@@ -31,7 +31,6 @@ public class ChatBox {
     private static ChatBoxSavedData savedData;
     @Nullable
     public static PluginHelper pluginHelper;
-    public static Boolean useWaterMediaV3;
 
     public ChatBox(IEventBus modEventBus, ModContainer modContainer, Dist dist) {
         ComponentEvent.registerDefaultEvents();
@@ -42,10 +41,6 @@ public class ChatBox {
             EditorBridgeClient.install(modEventBus);
             modContainer.registerConfig(ModConfig.Type.COMMON, Config.CONFIG_SPEC, StrUtil.format("{}_config.toml", MOD_ID));
             modContainer.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
-
-            String waterMediaVersion = getModVersion("watermedia");
-            if (waterMediaVersion.isEmpty()) useWaterMediaV3 = null;
-            else useWaterMediaV3 = waterMediaVersion.startsWith("3.");
         }
     }
 
@@ -64,10 +59,6 @@ public class ChatBox {
     public static String getModVersion(String modId) {
         var modInfo = ModList.get().getModFileById(modId);
         return modInfo == null ? "" : modInfo.versionString();
-    }
-
-    public static boolean isWaterMediaLoaded() {
-        return isModLoaded("watermedia");
     }
 
     public static boolean isTerraEntityLoaded() {
