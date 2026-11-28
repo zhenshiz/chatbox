@@ -1,21 +1,20 @@
 package com.zhenshiz.chatbox.component.video;
 
 import net.minecraft.client.gui.GuiGraphics;
-import org.watermedia.api.media.MRL;
-import org.watermedia.api.media.MediaAPI;
-import org.watermedia.api.media.players.MediaPlayer;
+import org.watermedia.api.player.MRL;
+import org.watermedia.api.player.MediaPlayer;
+import org.watermedia.api.player.PlayerAPI;
 
 import java.net.URI;
 import java.util.Date;
 
 public class V3 extends Video {
-    // TOOLS
     private final MRL mrl;
     private MediaPlayer player;
 
-    public V3(URI uri) {
+    V3(URI uri) {
         super(uri);
-        this.mrl = MediaAPI.mrl(uri);
+        this.mrl = PlayerAPI.mrl(uri);
     }
 
     @Override
@@ -51,7 +50,7 @@ public class V3 extends Video {
         if (!started) {
             if (mrl.status().loaded()) {
                 if (player == null) {
-                    player = MediaAPI.createPlayer(mrl, () -> MediaAPI.glEngine(Thread.currentThread(), minecraft), MediaAPI::alEngine);
+                    player = PlayerAPI.player(mrl, () -> PlayerAPI.glEngine(Thread.currentThread(), minecraft), PlayerAPI::alEngine);
                 } else {
                     volume(realVolume());
                     started = true;
@@ -62,7 +61,6 @@ public class V3 extends Video {
         }
 
         if (!success && player.playing()) { success = true; retry = 0; }
-        tick++;
         if (isAboutToEnd()) {
             if (loop) seek(0);
             else if (!removeOnEnd) pause(true);

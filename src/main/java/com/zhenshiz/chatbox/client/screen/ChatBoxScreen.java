@@ -114,7 +114,7 @@ public class ChatBoxScreen extends Screen {
     }
 
     public ChatBoxScreen setVideo(Video video) {
-        if (!ChatBox.isWaterMediaLoaded()) return this;
+        if (!Video.usable) return this;
         if (this.video != null) {
             if (!this.video.removeOnNext && video == null) return this;
             this.video.close(true);
@@ -542,7 +542,7 @@ public class ChatBoxScreen extends Screen {
     private Style getComponentStyleAt(int x, int y) {
         for (int i = renderedTexts.size() - 1; i >= 0; i--) {
             var text = renderedTexts.get(i); var font = minecraft.font;
-            if (text.y() <= y && y <= text.y() + font.lineHeight) {
+            if (x >= text.x() && text.y() <= y && y <= text.y() + font.lineHeight) {
                 return font.getSplitter().componentStyleAtWidth(text.text(), x - text.x());
             }
         }

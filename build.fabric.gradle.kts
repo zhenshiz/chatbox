@@ -36,6 +36,10 @@ repositories {
     maven("https://maven.terraformersmc.com/releases/") { name = "TerraformersMC" }
     maven("https://api.modrinth.com/maven") {name = "Modrinth"}
     maven("https://cursemaven.com") {name = "CurseForge"}
+    maven {
+        url = uri("${rootDir}/libs")
+        content { includeGroup("local") }
+    }
 }
 
 dependencies {
@@ -47,7 +51,6 @@ dependencies {
             parchment("org.parchmentmc.data:parchment-${property("deps.parchment")}@zip")
     })
     var loaderVersion = "${property("deps.fabric-loader")}"
-    if (mcVersion == "1.21" || mcVersion == "1.20.1") loaderVersion = "0.15.11"
     modImplementation("net.fabricmc:fabric-loader:${loaderVersion}")
     modImplementation("net.fabricmc.fabric-api:fabric-api:${property("deps.fabric-api")}")
 
@@ -57,16 +60,14 @@ dependencies {
     }
 
     modImplementation("maven.modrinth:watermedia:${property("deps.watermedia")}")
-    modCompileOnly("curse.maven:watermedia-869524:8519098")
+    val am = "local:ApricityMedia:fabric-1.21.1-0.0.7"
+    if (mcVersion == "1.21.1") implementation(am) else compileOnly(am)
 
     include(implementation("org.mvel:mvel2:2.5.0.Final") {})
 
     include(implementation("org.java-websocket:Java-WebSocket:1.6.0") { isTransitive = false })
 
     modCompileOnly("curse.maven:apricityui-1470115:${property("deps.apricityui")}")
-
-    val modules = listOf("transitive-access-wideners-v1", "registry-sync-v0", "resource-loader-v0")
-    for (it in modules) modImplementation(fabricApi.module("fabric-$it", property("deps.fabric-api") as String))
 }
 
 fabricApi {

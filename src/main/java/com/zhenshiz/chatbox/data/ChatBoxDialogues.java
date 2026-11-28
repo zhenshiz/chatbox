@@ -123,7 +123,7 @@ public class ChatBoxDialogues {
             public Boolean removeOnNext = true;
 
             public com.zhenshiz.chatbox.component.video.Video setVideo() {
-                if (ChatBox.useWaterMediaV3 == null) return null;
+                if (!com.zhenshiz.chatbox.component.video.Video.usable) return null;
                 URI uri;
                 File file = new File(ChatBox.PLATFORM.getGameDirectory(), path);
                 if (!file.exists()) file = new File(path);
@@ -133,13 +133,11 @@ public class ChatBoxDialogues {
                 } catch (URISyntaxException e) {
                     return null;
                 }
-                return ChatBox.useWaterMediaV3 ?
-                        new com.zhenshiz.chatbox.component.video.V3(uri).ofVideo(this) :
-                        new com.zhenshiz.chatbox.component.video.V2(uri).ofVideo(this);
+                return com.zhenshiz.chatbox.component.video.Video.ofVideo(uri, this);
             }
 
             private static String completeBV(String path) {
-                return path.length() == 12 && path.substring(0, 2).equalsIgnoreCase("BV") ?
+                return path.substring(0, 3).equalsIgnoreCase("BV1") ?
                     "https://bilibili.com/video/BV" + path.substring(2) : path;
             }
         }

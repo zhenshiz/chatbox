@@ -120,9 +120,9 @@ public class ChatBoxUtil {
     private static JsonObject videoJson;
     public static void playVideo(String json) {
         if (minecraft.player == null) return;
-        if (!ChatBox.isWaterMediaLoaded()) {
+        if (!Video.usable) {
             minecraft.player.displayClientMessage(
-                    Component.literal("Failed to play video because Watermedia mod is not loaded!"), false);
+                    Component.literal("Failed to play video because Watermedia or ApricityMedia is not loaded!"), false);
             return;
         }
         try {

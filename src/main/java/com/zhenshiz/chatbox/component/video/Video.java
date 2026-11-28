@@ -20,18 +20,21 @@ import java.text.SimpleDateFormat;
 import java.util.TimeZone;
 
 public abstract class Video extends AbstractComponent<Video> {
+    public static final boolean v3, am, usable;
     static final DateFormat FORMAT = new SimpleDateFormat("HH:mm:ss");
     static {
+        v3 = ChatBox.PLATFORM.getModVersion("watermedia").startsWith("3.");
+        am = ChatBox.isModLoaded("apricitymedia");
+        usable = v3 || am;
         FORMAT.setTimeZone(TimeZone.getTimeZone("GMT-00:00"));
     }
 
     float actualX, actualY, actualWidth, actualHeight;
     // STATUS
-    int tick = 0;
     float fadeStep30 = 0;
     float fadeStep10 = 0;
     boolean started;
-    float volume = 100;
+    static float volume = 100;
     // 是否成功播放，只要视频进入PLAYING状态，就为true，如果出现异常导致视频播放失败，就会在关闭视频时重新开始
     boolean success = false;
     int retry = 0;
@@ -55,21 +58,20 @@ public abstract class Video extends AbstractComponent<Video> {
     static final ResourceLocation STEP30 = ChatBox.id("textures/video/step30.png");
     static final ResourceLocation STEP10 = ChatBox.id("textures/video/step10.png");
 
-    public Video(URI uri) {
-        this.uri = uri;
-    }
+    Video(URI uri) {this.uri = uri;}
 
-    public <T extends Video> T ofVideo(ChatBoxDialogues.Dialogues.Video video) {
-        of(video).setId("video");
+    public static Video ofVideo(URI uri, ChatBoxDialogues.Dialogues.Video video) {
+        Video t = am ? new AM(uri) : v3 ? new V3(uri) : null;
+        if (t == null) return null;
+        t.of(video).setId("video");
         //minecraft.getSoundManager().pause();
-        this.canControl = video.canControl;
-        this.canSkip = video.canSkip;
-        this.loop = video.loop;
-        this.removeOnEnd = video.removeOnEnd;
-        this.removeOnNext = video.removeOnNext;
-        ChatBox.LOGGER.info("Playing video ({}blocked) {} with volume: {}", canControl ? "not " : "", uri, realVolume());
-        //noinspection unchecked
-        return (T) this;
+        t.canControl = video.canControl;
+        t.canSkip = video.canSkip;
+        t.loop = video.loop;
+        t.removeOnEnd = video.removeOnEnd;
+        t.removeOnNext = video.removeOnNext;
+        ChatBox.LOGGER.info("Playing video ({}blocked) {} with volume: {}", t.canControl ? "not " : "", uri, realVolume());
+        return t;
     }
 
     public boolean isPlaying() {return started;}
@@ -97,7 +99,7 @@ public abstract class Video extends AbstractComponent<Video> {
 
     public abstract void seek(long time);
 
-    public int realVolume() {return (int) (minecraft.options.getSoundSourceVolume(SoundSource.MASTER) * volume);}
+    static int realVolume() {return (int) (minecraft.options.getSoundSourceVolume(SoundSource.MASTER) * volume);}
 
     void draw(GuiGraphics guiGraphics, String text, int centerOffset) {
         guiGraphics.drawString(minecraft.font, text, 5 + (int) actualX, centerOffset + (int) (actualHeight / 2 + actualY), 0xffffff);

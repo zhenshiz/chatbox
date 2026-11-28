@@ -102,6 +102,10 @@ public class ChatBoxText {
     public static ChatBoxText of(JsonElement original) {return of(original, false);}
     public static ChatBoxText of(JsonElement original, boolean typewriter) {
         if (original == null || original.isJsonNull() || original.equals(EMPTY)) return EMPTY_TEXT;
+        if (original.isJsonPrimitive()) {
+            var s = RenderUtil.translated(original.getAsString());
+            if (s.startsWith("{") && s.endsWith("}")) try { return of(s, typewriter); } catch (Exception ignored) {}
+        }
         return new ChatBoxText(original, typewriter);
     }
 

@@ -41,7 +41,6 @@ public class ChatBox/*? fabric {*/ implements ModInitializer/*?}*/ {
     public static PluginHelper pluginHelper;
     //? >= 1.21
     @Nullable public static MinecraftServer server;
-    public static Boolean useWaterMediaV3;
 
     //? fabric
     public void onInitialize() {
@@ -59,9 +58,6 @@ public class ChatBox/*? fabric {*/ implements ModInitializer/*?}*/ {
             ChatBoxClient.init();
             ModLoadingContext.get().registerExtensionPoint(ConfigScreenHandler.ConfigScreenFactory.class, () -> new ConfigScreenHandler.ConfigScreenFactory((client, parent) -> AutoConfig.getConfigScreen(Config.class, parent).get()));
         }*///?}
-        String waterMediaVersion = PLATFORM.getModVersion("watermedia");
-        if (waterMediaVersion.isEmpty()) useWaterMediaV3 = null;
-        else useWaterMediaV3 = waterMediaVersion.startsWith("3.");
     }
 
     public static ResourceLocation parseId(String id) {
@@ -79,8 +75,6 @@ public class ChatBox/*? fabric {*/ implements ModInitializer/*?}*/ {
     public static boolean isModLoaded(String modId) {
         return PLATFORM.isModLoaded(modId);
     }
-
-    public static boolean isWaterMediaLoaded() {return isModLoaded("watermedia");}
 
     public static boolean isApricityUILoaded() {return isModLoaded("apricityui");}
 }

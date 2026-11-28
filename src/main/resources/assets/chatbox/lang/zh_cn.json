@@ -29,7 +29,7 @@
   "chatbox.button.fast_forward": "快进",
   "chatbox.button.autoplay": "自动播放",
 
-  "chatbox.test.name.1": "因幡巡",
+  "chatbox.test.name.1": "{text: 因幡巡, color: red, hoverEvent: {'action': 'show_text', 'value': 'Ciallo～(∠・ω< )⌒☆'}}",
   "chatbox.test.text.1": "Ciallo～(∠・ω< )⌒☆ @s，欢迎使用对话框模组。\n这是一款为地图和整合包制作者设计的对话框模组，旨在让玩家能在mc中有如<ruby 4 galgame>视觉小说般的沉浸式对话体验。",
   "chatbox.test.text.2": "本模组使用数据包存储对话内容，配置的自由度极高，你在这个界面看到的所有元素全部可以通过数据包修改。",
   "chatbox.test.text.3": "对话框有两种模式。\n一是屏幕模式，玩家可以用鼠标与对话框交互，但是无法进行其他游戏操作。\n二是渲染层模式，<ruby 16 当然很多对话框的交互就没有了>玩家可以正常进行绝大部分游戏操作，更适合冒险情景。",
