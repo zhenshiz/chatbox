@@ -18,9 +18,10 @@ import java.util.Map;
 
 public class ChatBoxDialogues {
     public Map<String, List<Dialogues>> dialogues = new HashMap<>();
-    public Boolean isEsc = true;
-    public Boolean isPause = true;
-    public Boolean isHistoricalSkip = true;
+    public boolean isEsc = true;
+    public boolean isPause = true;
+    public boolean isHistoricalSkip = true;
+    public boolean hideGui = false;
     public String theme;
     public Boolean isScreen;
     public float animationFPS = 60F;
@@ -122,8 +123,8 @@ public class ChatBoxDialogues {
             public Boolean removeOnEnd = true;
             public Boolean removeOnNext = true;
 
-            public com.zhenshiz.chatbox.component.Video setVideo() {
-                if (!ChatBox.isWaterMediaLoaded()) return null;
+            public com.zhenshiz.chatbox.component.video.Video setVideo() {
+                if (!com.zhenshiz.chatbox.component.video.Video.usable) return null;
                 URI uri;
                 File file = new File(ChatBox.PLATFORM.getGameDirectory(), path);
                 if (!file.exists()) file = new File(path);
@@ -133,11 +134,11 @@ public class ChatBoxDialogues {
                 } catch (URISyntaxException e) {
                     return null;
                 }
-                return new com.zhenshiz.chatbox.component.Video(uri).ofVideo(this);
+                return com.zhenshiz.chatbox.component.video.Video.ofVideo(uri, this);
             }
 
             private static String completeBV(String path) {
-                return path.length() == 12 && path.substring(0, 2).equalsIgnoreCase("BV") ?
+                return path.substring(0, 3).equalsIgnoreCase("BV1") ?
                         "https://bilibili.com/video/BV" + path.substring(2) : path;
             }
         }

@@ -37,6 +37,9 @@
   "suggests": {
     "modmenu": "*"
   },
+  "breaks": {
+    "watermedia": [">3 <3.0.1"]
+  },
   "accessWidener": "chatbox.accesswidener",
   "jars": [
     {

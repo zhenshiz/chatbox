@@ -5,12 +5,14 @@ import com.zhenshiz.chatbox.client.ChatBoxClient;
 import com.zhenshiz.chatbox.component.*;
 import com.zhenshiz.chatbox.component.data.CompEvtWrapper;
 import com.zhenshiz.chatbox.component.data.ComponentEvent;
+import com.zhenshiz.chatbox.component.video.Video;
 import com.zhenshiz.chatbox.data.ChatBoxTheme;
 import com.zhenshiz.chatbox.utils.chatbox.RenderUtil;
 import com.zhenshiz.chatbox.utils.chatbox.SoundUtil;
 import com.zhenshiz.chatbox.utils.common.StrUtil;
 import lombok.Getter;
 import lombok.Setter;
+import lombok.experimental.Accessors;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.ActiveTextCollector;
@@ -31,6 +33,7 @@ import java.util.*;
 import static com.zhenshiz.chatbox.utils.chatbox.ChatBoxUtil.*;
 import static com.zhenshiz.chatbox.utils.chatbox.ScreenUtil.*;
 
+@Accessors(chain = true)
 @SuppressWarnings({"UnusedReturnValue", "SameParameterValue"})
 public class ChatBoxScreen extends Screen {
     public List<ChatOption> chatOptions = new ArrayList<>();
@@ -38,9 +41,9 @@ public class ChatBoxScreen extends Screen {
     public DialogBox dialogBox = new DialogBox();
     public List<FunctionalButton> functionalButtons = new ArrayList<>();
     public Identifier backgroundImage;
-    public Boolean isEsc;
-    public Boolean isPause;
-    public Boolean isHistoricalSkip;
+    @Setter public boolean isEsc = true;
+    @Setter public boolean isPause = true;
+    @Setter public boolean isHistoricalSkip = true;
     public Video video;
     //render模式对话框用
     public KeyPromptRender keyPromptRender = new KeyPromptRender();
@@ -58,7 +61,7 @@ public class ChatBoxScreen extends Screen {
 
     // 用于记录当前对话框已经存在了多少tick了，每跳转一次对话就会重置为0
     public int tick = 0;
-    public int stayTick = 0;
+    @Setter public int stayTick = 0;
     // 跳转一句新的对话后设为false，开始渲染后为true
     private boolean renderStarted = false;
     @Nullable public CompEvtWrapper events;
@@ -116,27 +119,12 @@ public class ChatBoxScreen extends Screen {
     }
 
     public ChatBoxScreen setVideo(Video video) {
-        if (!ChatBox.isWaterMediaLoaded()) return this;
+        if (!Video.usable) return this;
         if (this.video != null) {
             if (!this.video.removeOnNext && video == null) return this;
             this.video.close(true);
         }
         this.video = video;
-        return this;
-    }
-
-    public ChatBoxScreen setIsEsc(Boolean isEsc) {
-        if (isEsc != null) this.isEsc = isEsc;
-        return this;
-    }
-
-    public ChatBoxScreen setIsPause(Boolean isPause) {
-        if (isPause != null) this.isPause = isPause;
-        return this;
-    }
-
-    public ChatBoxScreen setIsHistoricalSkip(Boolean isHistoricalSkip) {
-        if (isHistoricalSkip != null) this.isHistoricalSkip = isHistoricalSkip;
         return this;
     }
 
@@ -147,11 +135,6 @@ public class ChatBoxScreen extends Screen {
 
     public ChatBoxScreen setAutoPlayTick(int autoPlayTick) {
         if (autoPlayTick > 0) this.tickAutoPlay = autoPlayTick;
-        return this;
-    }
-
-    public ChatBoxScreen setStayTick(int stayTick) {
-        this.stayTick = stayTick;
         return this;
     }
 
@@ -306,7 +289,7 @@ public class ChatBoxScreen extends Screen {
                 RenderUtil.drawBox(guiGraphics, x1, y1, x2 - x1, y2 - y1, -65536);
             }
         });
-        if (video != null && video.shouldClose()) setVideo(null);
+        if (video != null && video.shouldRemove()) setVideo(null);
 
         ChatBox.PLATFORM.postRenderEventPost(guiGraphics);
 

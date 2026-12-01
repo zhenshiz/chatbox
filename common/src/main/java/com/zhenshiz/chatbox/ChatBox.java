@@ -27,12 +27,6 @@ public class ChatBox {
         MVELUtil.init();
     }
 
-    public static boolean isClothConfigLoaded() {
-        return PLATFORM.isModLoaded("cloth_config") || PLATFORM.isModLoaded("cloth-config");
-    }
-
-    public static boolean isWaterMediaLoaded() {return PLATFORM.isModLoaded("watermedia");}
-
     public static Identifier id(String path) {
         return Identifier.fromNamespaceAndPath(MOD_ID, path);
     }

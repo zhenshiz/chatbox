@@ -161,7 +161,7 @@ public final class EditorPreview {
         screen.animationFrame = (int) frame;
         JsonObject result = new JsonObject();
         result.addProperty("frame", (int) frame);
-        var portrait = portraits.get(0);
+        var portrait = portraits.getFirst();
         JsonObject pose = new JsonObject();
         pose.addProperty("x", portrait.x);
         pose.addProperty("y", portrait.y);
@@ -232,7 +232,7 @@ public final class EditorPreview {
         var oldThemeId = ChatBoxUtil.themeIdentifier;
         boolean oldMode = ChatBoxUtil.isScreen;
         boolean oldPauseOnLostFocus = mc.options.pauseOnLostFocus;
-        boolean oldOpen = ChatBoxRender.isOpenChatBox;
+        boolean oldOpen = ChatBoxUtil.open;
         boolean oldRender = ChatBoxRender.shouldRender;
         var oldAnimations = new HashMap<>(ChatBoxUtil.animationMap);
         var previousScreen = mc.screen;
@@ -253,7 +253,7 @@ public final class EditorPreview {
             ChatBoxUtil.themeIdentifier = oldThemeId;
             ChatBoxUtil.isScreen = oldMode;
             mc.options.pauseOnLostFocus = oldPauseOnLostFocus;
-            ChatBoxRender.isOpenChatBox = oldOpen;
+            ChatBoxUtil.open = oldOpen;
             ChatBoxRender.shouldRender = oldRender;
             ChatBoxUtil.animationMap.clear();
             ChatBoxUtil.animationMap.putAll(oldAnimations);

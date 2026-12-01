@@ -11,10 +11,6 @@ dependencies {
     implementation("me.shedaniel.cloth:cloth-config-neoforge:${cloth_config_version}") {
         exclude(group: "net.fabricmc.fabric-api")
     }
-
-    compileOnly("maven.modrinth:watermedia:${watermedia_version}")
-
-    include(implementation("org.mvel:mvel2:2.5.0.Final"))
 }
 
 loom {

@@ -32,6 +32,10 @@ subprojects {
         }
         maven { url "https://maven.shedaniel.me/" }
         maven { url "https://maven.terraformersmc.com/releases/" }
+        maven {
+            url = uri("${rootDir}/libs")
+            content { includeGroup("local") }
+        }
     }
 
     plugins.withId('io.freefair.lombok') {
@@ -58,6 +62,14 @@ subprojects {
             from(rootProject.file('LICENSE')) {
                 rename { "${it}_${mod_name}" }
             }
+        }
+
+        dependencies {
+            implementation("org.mvel:mvel2:2.5.0.Final")
+            implementation("org.java-websocket:Java-WebSocket:1.6.0") { transitive = false }
+
+            implementation("maven.modrinth:watermedia:${watermedia_version}")
+            implementation("local:ApricityMedia:neoforge-26.1.2-0.0.9")
         }
     }
 
