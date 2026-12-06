@@ -182,15 +182,15 @@ public class ChatBoxCommandUtil {
     //? forge
     /*@Info("客户端设置对话框")*/
     public static void clientSetDialogBox(String name, String text) {
-        chatBoxScreen.dialogBox.setName(name).setText(text).setAllOver(false);
+        var dialogBox = chatBoxScreen.dialogBox;
+        dialogBox.setNameAndText(name, text);
         //? >= 1.21 {
         var historicalInfo = historicalDialogue.historicalDialogue.historicalInfos.getLast();
         //?} else {
         /*var historicalInfos = historicalDialogue.historicalDialogue.historicalInfos;
         var historicalInfo = historicalInfos.get(historicalInfos.size() - 1);
         *///?}
-        historicalInfo.name = name;
-        historicalInfo.text = text;
+        historicalInfo.setName(dialogBox.name).setText(dialogBox.text);
     }
 
     //? forge

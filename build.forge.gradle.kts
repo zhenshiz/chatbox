@@ -14,22 +14,22 @@ jsonlang {
 }
 
 repositories {
+    maven {
+        url = uri("${rootDir}/libs")
+        content { includeGroup("local") }
+    }
     mavenCentral()
     maven("https://maven.parchmentmc.org") { name = "ParchmentMC" }
     maven("https://maven.shedaniel.me/") { name = "Cloth Config API" }
     maven("https://api.modrinth.com/maven") {name = "Modrinth"}
     maven("https://cursemaven.com") {name = "CurseForge"}
-    maven {
-        url = uri("${rootDir}/libs")
-        content { includeGroup("local") }
-    }
 }
 
 dependencies {
     annotationProcessor("org.spongepowered:mixin:0.8.5:processor")
     modImplementation("me.shedaniel.cloth:cloth-config-forge:${property("deps.cloth-config")}")
     modImplementation("maven.modrinth:watermedia:${property("deps.watermedia")}")
-    modCompileOnly("local:ApricityMedia:forge-1.20.1-0.0.7")
+    modCompileOnly("local:ApricityMedia:forge-1.20.1-0.0.9")
 
     jarJar(implementation("org.mvel:mvel2:2.5.0.Final") {})
 

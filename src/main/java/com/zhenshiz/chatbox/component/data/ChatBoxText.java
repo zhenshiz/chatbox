@@ -141,10 +141,17 @@ public class ChatBoxText {
         else charIndex = 0;
     }
 
+    public boolean isEmpty() {return this == EMPTY_TEXT || component == null && plainText == null;}
+
+    public MutableComponent getComponent(boolean lineBreak) {
+        if (isEmpty()) return Component.empty();
+        if (component != null) return component;
+        return Component.literal(ChatBoxUtil.parseText(plainText, lineBreak)).setStyle(style);
+    }
+
     public void drawText(GuiGraphics guiGraphics, int startX, int startY, int lineWidth, AbstractComponent.AlignX alignX, int color, boolean lineBreak) {
-        var component = this.component; var s = this.plainText;
-        if (s == null && component == null) return;
-        if (component == null) component = Component.literal(ChatBoxUtil.parseText(s, lineBreak)).setStyle(this.style);
+        if (isEmpty()) return;
+        var component = getComponent(lineBreak);
         if (!allOver) {
             if (typewriter) {
                 incrementCharIndex();

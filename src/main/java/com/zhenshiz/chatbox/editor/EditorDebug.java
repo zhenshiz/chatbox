@@ -212,7 +212,7 @@ public final class EditorDebug {
         var oldDraft = ChatBoxUtil.dialoguesMap.get(id);
         var oldThemeId = ChatBoxUtil.themeResourceLocation;
         var animations = new HashMap<>(ChatBoxUtil.animationMap);
-        boolean oldMode = ChatBoxUtil.isScreen, oldOpen = ChatBoxRender.isOpenChatBox, oldRender = ChatBoxRender.shouldRender;
+        boolean oldMode = ChatBoxUtil.isScreen, oldOpen = ChatBoxUtil.open, oldRender = ChatBoxRender.shouldRender;
         boolean oldPause = mc.options.pauseOnLostFocus;
         var previousScreen = mc.screen;
         boolean resumeBgm = SoundUtil.isSoundActive(oldScreen.bgm);
@@ -230,7 +230,7 @@ public final class EditorDebug {
             ChatBoxUtil.index = oldIndex;
             ChatBoxUtil.themeResourceLocation = oldThemeId;
             ChatBoxUtil.isScreen = oldMode;
-            ChatBoxRender.isOpenChatBox = oldOpen;
+            ChatBoxUtil.open = oldOpen;
             ChatBoxRender.shouldRender = oldRender;
             mc.options.pauseOnLostFocus = oldPause;
             ChatBoxUtil.animationMap.clear(); ChatBoxUtil.animationMap.putAll(animations);

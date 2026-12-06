@@ -18,9 +18,10 @@ import java.util.Map;
 
 public class ChatBoxDialogues {
     public Map<String, List<Dialogues>> dialogues = new HashMap<>();
-    public Boolean isEsc = true;
-    public Boolean isPause = true;
-    public Boolean isHistoricalSkip = true;
+    public boolean isEsc = true;
+    public boolean isPause = true;
+    public boolean isHistoricalSkip = true;
+    public boolean hideGui = false;
     public String theme;
     public Boolean isScreen;
     public float animationFPS = 60F;
@@ -36,7 +37,7 @@ public class ChatBoxDialogues {
         public String sound;
         public String bgm;
         public int stayTick = 0;
-        public String command;
+        public String command = "";
         public String backgroundImage;
         public Video video;
         public Boolean clearOldPortrait = true;
@@ -85,11 +86,6 @@ public class ChatBoxDialogues {
         public static class DialogBox {
             public JsonElement name;
             public JsonElement text;
-
-            public com.zhenshiz.chatbox.component.DialogBox setDialogBoxDialogues(com.zhenshiz.chatbox.component.DialogBox dialogBox) {
-                return dialogBox.setName(this.name).setText(this.text)
-                        .setAllOver(false);
-            }
         }
 
         public static class ReplacePortrait extends ChatBoxTheme.Portrait {

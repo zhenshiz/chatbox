@@ -1,6 +1,7 @@
 package com.zhenshiz.chatbox.data;
 
 import com.zhenshiz.chatbox.ChatBox;
+import com.zhenshiz.chatbox.utils.chatbox.JsonArrayMerge;
 import net.minecraft.resources.FileToIdConverter;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManager;
@@ -31,7 +32,7 @@ public abstract class ChatBoxDataLoader extends SimplePreparableReloadListener<M
 
             try (var resource = entry.getValue().openAsReader()) {
                 var json = resource.lines().collect(Collectors.joining("\n"));
-                map.put(rl, json);
+                map.put(rl, JsonArrayMerge.process(json));
             } catch (IOException e) {
                 ChatBox.LOGGER.error("Error loading data from {}: {}", rl, e.getMessage());
             }

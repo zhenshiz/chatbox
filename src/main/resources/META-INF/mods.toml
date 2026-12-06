@@ -32,3 +32,10 @@ mandatory = true
 versionRange = "[0,)"
 ordering = "AFTER"
 side = "BOTH"
+
+[[dependencies.chatbox]]
+modId = "watermedia"
+mandatory = false
+versionRange = "[3.0.1,)"
+ordering = "NONE"
+side = "CLIENT"

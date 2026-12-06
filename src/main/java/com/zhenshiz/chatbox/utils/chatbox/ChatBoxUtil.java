@@ -57,10 +57,14 @@ public class ChatBoxUtil {
     public static String group;
     //文本序号
     public static Integer index;
+    //客户端玩家是否打开了对话框
+    public static boolean open;
     //对话目标实体列表
     public static List<Entity> chatTargets = new ArrayList<>();
     //对话框主题分支
     public static boolean isScreen = true;
+    //保留打开对话框之前客户端的hideGui参数，关闭后恢复
+    private static boolean wasHideGui;
 
     public static void setChatTargets(Map<Integer, CompoundTag> tags) {
         var level = minecraft.level;
@@ -142,6 +146,10 @@ public class ChatBoxUtil {
         ChatBoxDialogues chatBoxDialogues = dialoguesMap.get(dialoguesResourceLocation);
         if (chatBoxDialogues == null) return;
 
+        if (!open) {
+            wasHideGui = minecraft.options.hideGui;
+            if (chatBoxDialogues.hideGui) minecraft.options.hideGui = true;
+        }
         if (chatBoxDialogues.isScreen != null) isScreen = chatBoxDialogues.isScreen;
         String theme = chatBoxDialogues.theme;
         //如果是同一个主题就不切换了
@@ -174,24 +182,24 @@ public class ChatBoxUtil {
                 }
                 video = rawVideo.setVideo();
             }
-            chatBoxScreen.setDialogBox(dialogBox.setDialogBoxDialogues(chatBoxScreen.dialogBox))
+            var box = chatBoxScreen.dialogBox;
+            chatBoxScreen.setDialogBox(box.setNameAndText(dialogBox.name, dialogBox.text))
                     .setVideo(video)
                     .setPortrait(bakePortrait(dialoguesResourceLocation, group, index))
                     .setChatOptions(dialog.setChatOptionDialogues())
                     .setBackgroundImage(dialog.backgroundImage)
-                    .setIsEsc(chatBoxDialogues.isEsc)
-                    .setIsPause(chatBoxDialogues.isPause)
-                    .setIsHistoricalSkip(chatBoxDialogues.isHistoricalSkip)
+                    .setEsc(chatBoxDialogues.isEsc)
+                    .setPause(chatBoxDialogues.isPause)
+                    .setHistoricalSkip(chatBoxDialogues.isHistoricalSkip)
                     .setAnimationFPS(chatBoxDialogues.animationFPS)
                     .setAutoPlayTick(chatBoxDialogues.autoPlayTick).setStayTick(dialog.stayTick)
                     .playVoice(dialog.sound).playBgm(dialog.bgm)
                     .setEvents(dialog.renderEvents);
 
             //添加历史聊天记录
-            historicalDialogue.addHistoricalInfo(dialoguesResourceLocation, group, index,
-                    ChatBoxDialogues.getString(dialogBox.name), ChatBoxDialogues.getString(dialogBox.text));
+            historicalDialogue.addHistoricalInfo(dialoguesResourceLocation, group, index, box.name, box.text);
 
-            ChatBoxRender.isOpenChatBox = true;
+            open = true;
             if (isScreen) {
                 if (!EditorPreview.isActive() || minecraft.screen != chatBoxScreen) minecraft.setScreen(chatBoxScreen);
             } else {
@@ -215,7 +223,8 @@ public class ChatBoxUtil {
             return;
         }
         if (isScreen) minecraft.setScreen(null); else ChatBoxRender.shouldRender = false;
-        ChatBoxRender.isOpenChatBox = false;
+        open = false;
+        minecraft.options.hideGui = wasHideGui;
         chatBoxScreen.setDebug(false);
         chatBoxScreen.autoPlay = false;
         chatBoxScreen.fastForward = false;

@@ -29,6 +29,10 @@ jsonlang {
 }
 
 repositories {
+    maven {
+        url = uri("${rootDir}/libs")
+        content { includeGroup("local") }
+    }
     mavenCentral()
     mavenLocal()
     maven("https://maven.parchmentmc.org") { name = "ParchmentMC" }
@@ -36,10 +40,6 @@ repositories {
     maven("https://maven.terraformersmc.com/releases/") { name = "TerraformersMC" }
     maven("https://api.modrinth.com/maven") {name = "Modrinth"}
     maven("https://cursemaven.com") {name = "CurseForge"}
-    maven {
-        url = uri("${rootDir}/libs")
-        content { includeGroup("local") }
-    }
 }
 
 dependencies {
@@ -59,9 +59,9 @@ dependencies {
         exclude("net.fabricmc.fabric-api")
     }
 
-    modImplementation("maven.modrinth:watermedia:${property("deps.watermedia")}")
-    val am = "local:ApricityMedia:fabric-1.21.1-0.0.7"
-    if (mcVersion == "1.21.1") implementation(am) else compileOnly(am)
+    modCompileOnly("maven.modrinth:watermedia:${property("deps.watermedia")}")
+    val am = "local:ApricityMedia:fabric-1.21.1-0.0.9"
+    if (mcVersion == "1.21.1") modImplementation(am) else modCompileOnly(am)
 
     include(implementation("org.mvel:mvel2:2.5.0.Final") {})
 

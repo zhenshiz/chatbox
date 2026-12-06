@@ -224,6 +224,9 @@ public class MVELUtil {
     }
 
     @ChatBoxMvel
+    public static boolean runCommand(String value) {return executeCompEvt("command", value);}
+
+    @ChatBoxMvel
     public static String getName(Object o) {
         if (o instanceof Entity entity) return entity.getDisplayName().getString();
         else if (o instanceof Item item) return item.getDescription().getString();
