@@ -128,7 +128,14 @@
       {
         "dialogBox": {
           "name": "chatbox.test.name.1",
-          "text": "chatbox.test.text.10"
+          "text": {
+            "translate": "chatbox.test.text.10",
+            "extra": [{
+              "text": "https://doc.mafuyu.moe/wiki/ChatBox", "color": "aqua", "underlined": true,
+              "click_event": {"action": "open_url", "url": "https://doc.mafuyu.moe/wiki/ChatBox"},
+              "hover_event": {"action": "show_text", "value": {"translate": "chatbox.test.hover.text.1"}}
+            }]
+          }
         },
         "clearOldPortrait": false
       }

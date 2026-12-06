@@ -26,8 +26,11 @@ public class MVELTransformer {
                         int closing = findMatchingClosingParen(transformed, j);
                         if (closing < 0) { idx = transformed.lastIndexOf(needle, idx - 1); continue; }
                         int lhsEnd = idx;
+                        // ?. 安全导航：把 ? 从 LHS 尾部去掉，避免生成 m("x",x?,...)
+                        if (lhsEnd > 0 && transformed.charAt(lhsEnd - 1) == '?') lhsEnd--;
                         int lhsStart = findLhsStart(transformed, lhsEnd - 1);
                         String lhs = transformed.substring(lhsStart, lhsEnd);
+                        if (lhs.isBlank()) { idx = transformed.lastIndexOf(needle, idx - 1); continue; }
                         String args = transformed.substring(j + 1, closing);
                         String repl = "m(\"" + name + "\"," + lhs;
                         if (!args.isBlank()) repl += "," + args;
@@ -59,8 +62,10 @@ public class MVELTransformer {
                     while (j < transformed.length() && Character.isWhitespace(transformed.charAt(j))) j++;
                     if (j < transformed.length() && transformed.charAt(j) == '(' && !(j < inQuote.length && inQuote[j])) { idx = transformed.lastIndexOf(needle, idx - 1); continue; }
                     int lhsEnd = idx;
+                    if (lhsEnd > 0 && transformed.charAt(lhsEnd - 1) == '?') lhsEnd--;
                     int lhsStart = findLhsStart(transformed, lhsEnd - 1);
                     String lhs = transformed.substring(lhsStart, lhsEnd);
+                    if (lhs.isBlank()) { idx = transformed.lastIndexOf(needle, idx - 1); continue; }
                     String repl = "p(\"" + prop + "\"," + lhs + ")";
                     transformed = transformed.substring(0, lhsStart) + repl + transformed.substring(propEnd);
                     inQuote = buildInQuoteMap(transformed);
@@ -99,10 +104,12 @@ public class MVELTransformer {
         for (; i >= 0; i--) {
             char c = s.charAt(i);
             if (c == ']') { bracket++; continue; }
-            if (c == '[') { if (bracket > 0) { bracket--; continue; } continue; }
+            if (c == '[') { if (bracket > 0) { bracket--; continue; } break; }
             if (c == ')') { paren++; continue; }
-            if (c == '(') { if (paren > 0) { paren--; continue; } continue; }
+            if (c == '(') { if (paren > 0) { paren--; continue; } break; }
             if (paren == 0 && bracket == 0) {
+                // ?. 安全导航：把 ? 保留在 LHS 里（后面紧跟 . 才算）
+                if (c == '?') { if (i + 1 < s.length() && s.charAt(i + 1) == '.') continue; break; } // 三元运算符
                 if (Character.isJavaIdentifierPart(c) || c == '.') continue;
                 break;
             }

@@ -1,5 +1,6 @@
 package com.zhenshiz.chatbox.client.screen;
 
+import com.zhenshiz.chatbox.component.data.ChatBoxText;
 import com.zhenshiz.chatbox.utils.chatbox.ChatBoxUtil;
 import com.zhenshiz.chatbox.utils.chatbox.RenderUtil;
 import net.minecraft.client.gui.screens.Screen;
@@ -25,7 +26,7 @@ public class HistoricalDialogueScreen extends Screen {
     @Override
     public void onClose() {if (ChatBoxUtil.isScreen) ChatBoxUtil.minecraft.setScreen(ChatBoxUtil.chatBoxScreen);}
 
-    public void addHistoricalInfo(Identifier identifier, String group, int index, String name, String text) {
+    public void addHistoricalInfo(Identifier identifier, String group, int index, ChatBoxText name, ChatBoxText text) {
         historicalDialogue.historicalInfos.add(new HistoricalDialogue.HistoricalInfo(identifier, group, index, name, text));
     }
 

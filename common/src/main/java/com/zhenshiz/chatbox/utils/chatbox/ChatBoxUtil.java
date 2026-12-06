@@ -181,7 +181,8 @@ public class ChatBoxUtil {
                 }
                 video = rawVideo.setVideo();
             }
-            chatBoxScreen.setDialogBox(dialogBox.setDialogBoxDialogues(chatBoxScreen.dialogBox))
+            var box = chatBoxScreen.dialogBox;
+            chatBoxScreen.setDialogBox(box.setNameAndText(dialogBox.name, dialogBox.text))
                     .setVideo(video)
                     .setPortrait(bakePortrait(dialoguesIdentifier, group, index))
                     .setChatOptions(dialog.setChatOptionDialogues())
@@ -196,8 +197,7 @@ public class ChatBoxUtil {
                     .setEvents(dialog.renderEvents);
 
             //添加历史聊天记录
-            historicalDialogue.addHistoricalInfo(dialoguesIdentifier, group, index,
-                    ChatBoxDialogues.getString(dialogBox.name), ChatBoxDialogues.getString(dialogBox.text));
+            historicalDialogue.addHistoricalInfo(dialoguesIdentifier, group, index, box.name, box.text);
 
             open = true;
             if (isScreen) {

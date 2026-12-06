@@ -21,21 +21,13 @@ public class KeyPromptRender extends AbstractComponent<KeyPromptRender> {
     public Identifier scrollTexture;
     public static final String ctrl = Util.getPlatform() == Util.OS.OSX ? "Cmd" : "Ctrl";
 
-    static Component keyRightClick;
-    static Component keyScroll;
-    static Component keyEsc;
-    static Component keyCtrl;
-    static Component keyF6;
+    static Component keyRightClick = Component.translatable("chatbox.key.right_click");
+    static Component keyScroll = Component.translatable("chatbox.key.scroll");
+    static Component keyEsc = Component.translatable("chatbox.key.esc");
+    static Component keyCtrl = Component.translatable("chatbox.key.ctrl");
+    static Component keyF6 = Component.translatable("chatbox.key.f6");
     static long lastCacheTime;
     static float cachedWidth;
-
-    public static void onLanguageChanged() {
-        keyRightClick = Component.translatable("chatbox.key.right_click");
-        keyScroll = Component.translatable("chatbox.key.scroll");
-        keyEsc = Component.translatable("chatbox.key.esc");
-        keyCtrl = Component.translatable("chatbox.key.ctrl");
-        keyF6 = Component.translatable("chatbox.key.f6");
-    }
 
     @Override
     public String getId() {return "key_prompt";}

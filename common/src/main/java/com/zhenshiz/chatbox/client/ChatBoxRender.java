@@ -34,7 +34,6 @@ public class ChatBoxRender {
         }
         if (isRenderChatBox()) {
             chatBoxScreen.tick();
-            if (minecraft.player == null || minecraft.player.isDeadOrDying()) ChatBoxUtil.closeDialogBox();
         }
     }
 

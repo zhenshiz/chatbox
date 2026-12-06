@@ -126,10 +126,10 @@ public class ChatBoxCommandUtil {
     }
 
     public static void clientSetDialogBox(String name, String text) {
-        chatBoxScreen.dialogBox.setName(name).setText(text).setAllOver(false);
+        var dialogBox = chatBoxScreen.dialogBox;
+        dialogBox.setNameAndText(name, text);
         var historicalInfo = historicalDialogue.historicalDialogue.historicalInfos.getLast();
-        historicalInfo.name = name;
-        historicalInfo.text = text;
+        historicalInfo.setName(dialogBox.name).setText(dialogBox.text);
     }
 
     public static void serverAddChatOption(ServerPlayer player, String text, String next, String tip, String clickType, String clickValue) {
