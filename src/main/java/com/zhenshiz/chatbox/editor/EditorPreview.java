@@ -227,7 +227,7 @@ public final class EditorPreview {
         var oldThemeId = ChatBoxUtil.themeResourceLocation;
         boolean oldMode = ChatBoxUtil.isScreen;
         boolean oldPauseOnLostFocus = mc.options.pauseOnLostFocus;
-        boolean oldOpen = ChatBoxRender.isOpenChatBox;
+        boolean oldOpen = ChatBoxUtil.open;
         boolean oldRender = ChatBoxRender.shouldRender;
         var oldAnimations = new HashMap<>(ChatBoxUtil.animationMap);
         var previousScreen = mc.screen;
@@ -248,7 +248,7 @@ public final class EditorPreview {
             ChatBoxUtil.themeResourceLocation = oldThemeId;
             ChatBoxUtil.isScreen = oldMode;
             mc.options.pauseOnLostFocus = oldPauseOnLostFocus;
-            ChatBoxRender.isOpenChatBox = oldOpen;
+            ChatBoxUtil.open = oldOpen;
             ChatBoxRender.shouldRender = oldRender;
             ChatBoxUtil.animationMap.clear();
             ChatBoxUtil.animationMap.putAll(oldAnimations);

@@ -177,7 +177,7 @@ public record SimplePayload(String name, String value) implements CustomPacketPa
             var frames = model == null ? null : model.dialogues.get(group);
             if (frames == null || index < 0 || index >= frames.size()) return;
             var dialog = frames.get(index);
-            if (dialog.command != null) ComponentEvent.executeCommands(player, dialog.command);
+            ComponentEvent.executeCommands(player, dialog.command);
 
             var options = dialog.options;
             if (options != null) for (var option : options) {

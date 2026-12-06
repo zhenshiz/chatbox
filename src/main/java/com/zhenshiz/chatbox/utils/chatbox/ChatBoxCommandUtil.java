@@ -155,10 +155,10 @@ public class ChatBoxCommandUtil {
 
     @Info("客户端设置对话框")
     public static void clientSetDialogBox(String name, String text) {
-        chatBoxScreen.dialogBox.setName(name).setText(text).setAllOver(false);
+        var dialogBox = chatBoxScreen.dialogBox;
+        dialogBox.setNameAndText(name, text);
         var historicalInfo = historicalDialogue.historicalDialogue.historicalInfos.getLast();
-        historicalInfo.name = name;
-        historicalInfo.text = text;
+        historicalInfo.setName(dialogBox.name).setText(dialogBox.text);
     }
 
     @Info("服务端添加选项")

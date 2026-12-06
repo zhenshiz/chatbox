@@ -19,8 +19,6 @@ import static com.zhenshiz.chatbox.utils.chatbox.ChatBoxUtil.chatBoxScreen;
 
 @EventBusSubscriber(modid = ChatBox.MOD_ID, value = Dist.CLIENT)
 public class ChatBoxRender {
-    //是否打开了对话框，包括对话框渲染层和对话框界面
-    public static boolean isOpenChatBox = false;
     //上次同步对话目标实体时间
     public static long lastSyncTime = 0;
     //是否渲染对话框渲染层
@@ -41,12 +39,11 @@ public class ChatBoxRender {
     @SubscribeEvent
     public static void ChatBoxRenderTick(ClientTickEvent.Post event) {
         // 客户端每5 tick请求同步对话目标实体
-        if (!com.zhenshiz.chatbox.editor.EditorPreview.isActive() && minecraft.level != null && isOpenChatBox && minecraft.level.getGameTime() - lastSyncTime >= 5) {
+        if (!com.zhenshiz.chatbox.editor.EditorPreview.isActive() && minecraft.level != null && ChatBoxUtil.open && minecraft.level.getGameTime() - lastSyncTime >= 5) {
             SimplePayload.simplePayloadC2S(SimplePayload.REQUEST_SYNC);
         }
         if (isRenderChatBox()) {
             chatBoxScreen.tick();
-            if (minecraft.player == null || minecraft.player.isDeadOrDying()) ChatBoxUtil.closeDialogBox();
         }
     }
 

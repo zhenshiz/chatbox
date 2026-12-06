@@ -27,5 +27,12 @@ versionRange = "[1.21,1.22)"
 ordering = "NONE"
 side = "BOTH"
 
+[[dependencies.chatbox]]
+modId = "watermedia"
+type = "optional"
+versionRange = "[3.0.1,)"
+ordering = "NONE"
+side = "CLIENT"
+
 [[mixins]]
 config = "chatbox.mixins.json"

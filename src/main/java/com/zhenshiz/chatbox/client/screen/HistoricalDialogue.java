@@ -1,10 +1,11 @@
 package com.zhenshiz.chatbox.client.screen;
 
 import com.zhenshiz.chatbox.Config;
+import com.zhenshiz.chatbox.component.data.ChatBoxText;
 import com.zhenshiz.chatbox.utils.chatbox.ChatBoxUtil;
 import com.zhenshiz.chatbox.utils.chatbox.RenderUtil;
-import com.zhenshiz.chatbox.utils.common.CollUtil;
-import com.zhenshiz.chatbox.utils.common.StrUtil;
+import lombok.Setter;
+import lombok.experimental.Accessors;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractWidget;
@@ -78,9 +79,11 @@ public class HistoricalDialogue extends AbstractWidget {
 
     }
 
+    @Accessors(chain = true)
     public static class HistoricalInfo {
-        public String name;
-        public String text;
+        public static final Component ellipsis = Component.literal("...");
+        @Setter public ChatBoxText name;
+        @Setter public ChatBoxText text;
         public ResourceLocation resourceLocation;
         public String group;
         public int index;
@@ -88,9 +91,9 @@ public class HistoricalDialogue extends AbstractWidget {
         private Vector4i vector4i = new Vector4i(-1);
         private float progress;
 
-        public HistoricalInfo(ResourceLocation resourceLocation, String group, int index, String name, String text) {
-            this.name = RenderUtil.translated(name);
-            this.text = RenderUtil.translated(text);
+        public HistoricalInfo(ResourceLocation resourceLocation, String group, int index, ChatBoxText name, ChatBoxText text) {
+            this.name = name;
+            this.text = text;
             this.resourceLocation = resourceLocation;
             this.group = group;
             this.index = index;
@@ -108,8 +111,8 @@ public class HistoricalDialogue extends AbstractWidget {
             guiGraphics.fill(x1, y1, x2, y2, getBackgroundColor());
             int width = RenderUtil.screenWidth() / 7 * 5;
             var font = minecraft.font;
-            if (CollUtil.notEmpty(this.name)) guiGraphics.drawWordWrap(font, Component.literal(StrUtil.maxLength(ChatBoxUtil.parseText(this.name, false), 60)), x1 + 3, y1 + 3, width, CommonColors.WHITE);
-            if (CollUtil.notEmpty(this.text)) guiGraphics.drawWordWrap(font, Component.literal(StrUtil.maxLength(ChatBoxUtil.parseText(this.text, false), 60)), x1 + 3, y1 + 16, width, CommonColors.WHITE);
+            guiGraphics.drawWordWrap(font, getComponentAndCut(name), x1 + 3, y1 + 3, width, CommonColors.WHITE);
+            guiGraphics.drawWordWrap(font, getComponentAndCut(text), x1 + 3, y1 + 16, width, CommonColors.WHITE);
             poseStack.popPose();
         }
 
@@ -128,6 +131,13 @@ public class HistoricalDialogue extends AbstractWidget {
 
         private int getBackgroundColor() {
             return ((int) (0x22 + (0x88 - 0x22) * progress) << 24) | 0xFFFFFF;
+        }
+
+        private static Component getComponentAndCut(ChatBoxText text) {
+            boolean[] end = {false};
+            var component = ChatBoxText.subComponent(text.getComponent(false), 60, () -> end[0] = true);
+            if (!end[0]) component.append(ellipsis);
+            return component;
         }
     }
 }

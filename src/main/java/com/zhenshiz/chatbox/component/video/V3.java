@@ -77,7 +77,7 @@ public class V3 extends Video {
 
         videoTexture = (int) player.texture();
 
-        if (player.playing() || paused()) {
+        if (videoTexture > 0) {
             drawTexture(guiGraphics, getTextureId(videoTexture), actualX, actualY, actualWidth, actualHeight);
         }
 

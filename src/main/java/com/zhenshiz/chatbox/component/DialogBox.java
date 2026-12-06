@@ -9,7 +9,7 @@ import net.minecraft.client.gui.GuiGraphics;
 public class DialogBox extends Portrait<DialogBox> {
     public static final String dialog_box = "chatbox:textures/chatbox/default_dialog_box.png";
     //对话框文本
-    private ChatBoxText text = ChatBoxText.EMPTY_TEXT;
+    public ChatBoxText text = ChatBoxText.EMPTY_TEXT;
     //文本x位置
     public float textX = 0;
     //文本y位置
@@ -34,26 +34,22 @@ public class DialogBox extends Portrait<DialogBox> {
     @Override
     public String getTexture() {return BeanUtil.getValueOrDefault(super.getTexture(), dialog_box);}
 
-    public DialogBox setText(JsonElement text) {
-        this.text = ChatBoxText.of(text, true).setOnEnd(() -> setAllOver(true));
+    public DialogBox setNameAndText(Object name, Object text) {return setName(name).setText(text).setAllOver(false);}
+
+    public DialogBox setName(Object name) {
+        if (name instanceof JsonElement e) this.name = ChatBoxText.of(e);
+        if (name instanceof String s) this.name = ChatBoxText.of(s);
         return this;
     }
-    public DialogBox setText(String text) {
-        this.text = ChatBoxText.of(text, true).setOnEnd(() -> setAllOver(true));
+
+    public DialogBox setText(Object text) {
+        if (text instanceof JsonElement e) this.text = ChatBoxText.of(e, true).setOnEnd(() -> setAllOver(true));
+        if (text instanceof String s) this.text = ChatBoxText.of(s, true).setOnEnd(() -> setAllOver(true));
         return this;
     }
 
     public DialogBox setTextAlign(String textAlign) {
         if (textAlign != null) this.textAlign = AlignX.of(textAlign);
-        return this;
-    }
-
-    public DialogBox setName(JsonElement name) {
-        this.name = ChatBoxText.of(name);
-        return this;
-    }
-    public DialogBox setName(String name) {
-        this.name = ChatBoxText.of(name);
         return this;
     }
 

@@ -12,6 +12,7 @@ import com.zhenshiz.chatbox.utils.chatbox.SoundUtil;
 import com.zhenshiz.chatbox.utils.common.StrUtil;
 import lombok.Getter;
 import lombok.Setter;
+import lombok.experimental.Accessors;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -29,6 +30,7 @@ import java.util.*;
 
 import static com.zhenshiz.chatbox.utils.chatbox.ChatBoxUtil.*;
 
+@Accessors(chain = true)
 @SuppressWarnings({"UnusedReturnValue", "SameParameterValue"})
 public class ChatBoxScreen extends Screen {
     public List<ChatOption> chatOptions = new ArrayList<>();
@@ -36,9 +38,9 @@ public class ChatBoxScreen extends Screen {
     public DialogBox dialogBox = new DialogBox();
     public List<FunctionalButton> functionalButtons = new ArrayList<>();
     public ResourceLocation backgroundImage;
-    public Boolean isEsc;
-    public Boolean isPause;
-    public Boolean isHistoricalSkip;
+    @Setter public boolean isEsc = true;
+    @Setter public boolean isPause = true;
+    @Setter public boolean isHistoricalSkip = true;
     public Video video;
     //render模式对话框用
     public KeyPromptRender keyPromptRender = new KeyPromptRender();
@@ -56,7 +58,7 @@ public class ChatBoxScreen extends Screen {
 
     // 用于记录当前对话框已经存在了多少tick了，每跳转一次对话就会重置为0
     public int tick = 0;
-    public int stayTick = 0;
+    @Setter public int stayTick = 0;
     // 跳转一句新的对话后设为false，开始渲染后为true
     private boolean renderStarted = false;
     @Nullable public CompEvtWrapper events;
@@ -123,21 +125,6 @@ public class ChatBoxScreen extends Screen {
         return this;
     }
 
-    public ChatBoxScreen setIsEsc(Boolean isEsc) {
-        if (isEsc != null) this.isEsc = isEsc;
-        return this;
-    }
-
-    public ChatBoxScreen setIsPause(Boolean isPause) {
-        if (isPause != null) this.isPause = isPause;
-        return this;
-    }
-
-    public ChatBoxScreen setIsHistoricalSkip(Boolean isHistoricalSkip) {
-        if (isHistoricalSkip != null) this.isHistoricalSkip = isHistoricalSkip;
-        return this;
-    }
-
     public ChatBoxScreen setAnimationFPS(float fps) {
         if (fps > 0) updateDuration = (long) (1000 / fps);
         return this;
@@ -145,11 +132,6 @@ public class ChatBoxScreen extends Screen {
 
     public ChatBoxScreen setAutoPlayTick(int autoPlayTick) {
         if (autoPlayTick > 0) this.tickAutoPlay = autoPlayTick;
-        return this;
-    }
-
-    public ChatBoxScreen setStayTick(int stayTick) {
-        this.stayTick = stayTick;
         return this;
     }
 
@@ -277,12 +259,7 @@ public class ChatBoxScreen extends Screen {
         return list;
     }
 
-    /**
-     * 判断此界面是否显示渲染模式的按键提示。
-     *
-     * @return 界面模式也显示按键提示时返回 {@code true}
-     */
-    protected boolean showKeyPromptInScreen() { return false; }
+    protected boolean showKeyPromptInScreen() { return debug; }
 
     public void renderInner(GuiGraphics guiGraphics, int pMouseX, int pMouseY, float pPartialTick, boolean isScreen) {
         renderedTexts.clear();

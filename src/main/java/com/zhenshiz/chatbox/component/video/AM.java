@@ -23,8 +23,10 @@ public class AM extends Video {
     AM(URI uri) {
         super(uri);
         var completion = PlatformMediaResolvers.resolve(uri);
-        completion.thenAccept(optional -> optional.ifPresent(source ->
-                player = MinecraftMedia.players().create(source, PlaybackOptions.builder().autoplay(true).build())));
+        completion.thenAccept(optional -> optional.ifPresent(source -> {
+            var stage = MinecraftMedia.players().createAsync(source, PlaybackOptions.builder().autoplay(true).build());
+            stage.thenAccept(mediaPlayer -> player = mediaPlayer);
+        }));
         createTime = System.currentTimeMillis();
     }
 
@@ -96,9 +98,7 @@ public class AM extends Video {
         float centerY = actualY + actualHeight / 2;
         poseStack.rotateAround(new Quaternionf().fromAxisAngleDeg(0, 0, 1, angle), centerX, centerY, 0);
         poseStack.last().pose().scaleAround(scale, centerX, centerY, 0);
-        if (state() == PlaybackState.PLAYING || paused()) {
-            session.drawCompositedFrame(poseStack, actualX, actualY, actualWidth, actualHeight);
-        }
+        session.drawCompositedFrame(poseStack, actualX, actualY, actualWidth, actualHeight);
         poseStack.popPose();
 
         if (paused()) renderIconAtCenter(guiGraphics, PAUSED, (int) (actualWidth / 2 - 18), (int) (actualHeight / 2 - 18), 36);
