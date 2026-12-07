@@ -9,6 +9,7 @@ import com.zhenshiz.chatbox.data.ChatBoxTheme;
 import com.zhenshiz.chatbox.data.ChatBoxThemeLoader;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.commands.ReloadCommand;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.packs.PathPackResources;
 import net.minecraft.server.packs.resources.Resource;
@@ -26,7 +27,7 @@ public final class EditorFileServer {
     private static final String OVERRIDE = "chatbox_editor";
     private static final Map<MinecraftServer, String> sessions = new WeakHashMap<>();
     private static final Map<ServerPlayer, Map<String, EditorFileChunks>> incoming = new WeakHashMap<>();
-    private static final Set<MinecraftServer> saving = Collections.newSetFromMap(new WeakHashMap<>());
+    private static final Set<MinecraftServer> reloading = Collections.newSetFromMap(new WeakHashMap<>());
     private EditorFileServer() { }
 
     /**
@@ -75,8 +76,18 @@ public final class EditorFileServer {
         if (op.equals("authorize")) { EditorDebugServer.touch(player); return CompletableFuture.completedFuture(data); }
         if (!session.equals(request.get("serverSession").getAsString())) throw new IllegalStateException("游戏连接已变化，请重新读取文件");
         if (op.startsWith("debug.")) return CompletableFuture.completedFuture(EditorDebugServer.execute(player, request));
-        if (saving.contains(server)) throw new IllegalStateException("服务端正在重载数据，请稍后重试");
+        if (reloading.contains(server)) throw new IllegalStateException("服务端正在重载数据，请稍后重试");
+        if (op.equals("files.reload")) {
+            var repository = server.getPackRepository();
+            reloading.add(server);
+            try {
+                var packs = ReloadCommand.discoverNewPacks(repository, server.getWorldData(), repository.getSelectedIds());
+                return server.reloadResources(packs).whenCompleteAsync((ignored, error) -> reloading.remove(server), server)
+                        .thenApply(ignored -> new JsonObject());
+            } catch (RuntimeException error) { reloading.remove(server); throw error; }
+        }
         if (op.equals("files.list")) {
+            data.addProperty("canReloadDataPacks", true);
             JsonArray files = new JsonArray();
             for (String kind : List.of("dialogue", "theme")) {
                 for (ResourceLocation id : new TreeSet<>(map(kind).keySet())) files.add(describe(server, kind, id, resource(server, kind, id)));
@@ -160,7 +171,7 @@ public final class EditorFileServer {
         if (target.mode.equals("original") && !Files.readString(target.file).equals(current)) throw new IllegalStateException("文件已被修改，请重新读取后再保存");
         boolean existed = Files.exists(target.file);
         byte[] previous = existed ? Files.readAllBytes(target.file) : null;
-        saving.add(server);
+        reloading.add(server);
         try {
             if (target.mode.equals("override")) {
                 Files.createDirectories(target.root);
@@ -172,7 +183,7 @@ public final class EditorFileServer {
             List<String> packs = new ArrayList<>(server.getPackRepository().getSelectedIds());
             if (target.mode.equals("override")) { packs.remove("file/" + OVERRIDE); packs.add("file/" + OVERRIDE); }
             return server.reloadResources(packs).handleAsync((ignored, error) -> {
-                saving.remove(server);
+                reloading.remove(server);
                 if (error != null) {
                     try {
                         if (existed) Files.write(target.file, previous); else Files.deleteIfExists(target.file);
@@ -187,7 +198,7 @@ public final class EditorFileServer {
                     return data;
                 } catch (IOException failure) { throw new java.util.concurrent.CompletionException(failure); }
             }, server);
-        } catch (Exception error) { saving.remove(server); throw error; }
+        } catch (Exception error) { reloading.remove(server); throw error; }
     }
 
     private static void reply(ServerPlayer player, String id, JsonObject data, Throwable error) {

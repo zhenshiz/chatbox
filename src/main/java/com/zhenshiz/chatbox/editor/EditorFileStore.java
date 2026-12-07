@@ -2,6 +2,7 @@ package com.zhenshiz.chatbox.editor;
 
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import com.zhenshiz.chatbox.utils.chatbox.JsonArrayMerge;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -65,7 +66,12 @@ public final class EditorFileStore {
         if (content.getBytes(StandardCharsets.UTF_8).length > MAX_BYTES) throw new IllegalArgumentException("ChatBox file exceeds 1 MiB");
         var json = JsonParser.parseString(content);
         if (!json.isJsonObject()) throw new IllegalArgumentException("ChatBox file must be a JSON object");
-        return json.getAsJsonObject();
+        return forGameModel(json.getAsJsonObject());
+    }
+
+    // 与数据包加载器共用拼接规则。保存仍使用原始 JSON，预览和调试只操作解析后的副本。
+    static JsonObject forGameModel(JsonObject content) {
+        return JsonParser.parseString(JsonArrayMerge.process(content.toString())).getAsJsonObject();
     }
 
     /**

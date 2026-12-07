@@ -168,8 +168,8 @@ public final class EditorPreview {
         EditorDebug.stop();
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || mc.level == null) throw new IllegalStateException("Enter a world before previewing a dialogue");
-        JsonObject content = request.getAsJsonObject("content").deepCopy();
-        JsonObject themeJson = request.has("theme") && request.get("theme").isJsonObject() ? request.getAsJsonObject("theme").deepCopy() : null;
+        JsonObject content = EditorFileStore.forGameModel(request.getAsJsonObject("content"));
+        JsonObject themeJson = request.has("theme") && request.get("theme").isJsonObject() ? EditorFileStore.forGameModel(request.getAsJsonObject("theme")) : null;
         String kind = request.get("kind").getAsString();
         String group = request.has("group") ? request.get("group").getAsString() : "preview";
         int index = request.has("index") ? request.get("index").getAsInt() : 0;
