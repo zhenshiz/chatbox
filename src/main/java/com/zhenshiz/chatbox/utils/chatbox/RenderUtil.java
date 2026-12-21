@@ -356,7 +356,12 @@ public class RenderUtil {
         drawRoundRect(guiGraphics, x, y, thickness, length, thickness / 2, color);
     }
 
+    public static final Set<ResourceLocation> largeSizeTextures = new HashSet<>();
+
     public static void renderImageInner(GuiGraphics guiGraphics, ResourceLocation resourceLocation, float x, float y, float uw, float uh, float width, float height) {
+        String namespace = resourceLocation.getNamespace();
+        // noinspection all 已注册的非原版或本模组命名空间的纹理getOrDefault返回null才记录id，随后在SimpleTexture的doLoad方法判断图片大小，不够大就移除
+        if (!namespace.equals("minecraft") && !namespace.equals("chatbox") && minecraft.getTextureManager().getTexture(resourceLocation, null) == null) largeSizeTextures.add(resourceLocation);
         BufferBuilder bufferBuilder = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
         Matrix4f matrix4f = guiGraphics.pose().last().pose();
         bufferBuilder.addVertex(matrix4f, x, y, 0).setUv(0, 0);

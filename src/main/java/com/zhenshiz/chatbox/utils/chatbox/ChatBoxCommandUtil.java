@@ -169,7 +169,7 @@ public class ChatBoxCommandUtil {
     @Info("客户端添加选项")
     public static void clientAddChatOption(String text, String next, String tip, String clickType, String clickValue) {
         ChatOption option = chatBoxTheme.option.newOption()
-                .setOptionChat(text).setNext(next).setOptionTooltip(tip).setClickEvent(clickType, clickValue);
+                .setOptionChat(text).setOptionTooltip(tip).setClickEvent(clickType, clickValue).setNext(next);
         chatBoxScreen.addChatOptions(option);
     }
 
