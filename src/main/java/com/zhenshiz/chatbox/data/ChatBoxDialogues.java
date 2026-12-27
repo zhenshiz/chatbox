@@ -157,9 +157,9 @@ public class ChatBoxDialogues {
             if (CollUtil.notEmpty(options)) for (Option option : this.options) {
                 ChatOption chatOption = ChatBoxUtil.chatBoxTheme.option.newOption().setOptionTooltip(option.tooltip)
                         .setOptionChat(option.text)
-                        .setNext(option.next)
                         .setClickEvent(option.click.type, option.click.value)
-                        .setCondition(option.unlockCommand, option.isLock);
+                        .setCondition(option.unlockCommand, option.isLock)
+                        .setNext(option.next);
                 chatOptions.add(chatOption);
             }
             return chatOptions;

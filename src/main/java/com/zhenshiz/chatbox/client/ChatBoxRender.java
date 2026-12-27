@@ -1,9 +1,11 @@
 package com.zhenshiz.chatbox.client;
 
+import com.zhenshiz.chatbox.ChatBox;
 import com.zhenshiz.chatbox.component.ChatOption;
 import com.zhenshiz.chatbox.network.SimplePayload;
 import com.zhenshiz.chatbox.utils.chatbox.ChatBoxCommandUtil;
 import com.zhenshiz.chatbox.utils.chatbox.ChatBoxUtil;
+import com.zhenshiz.chatbox.utils.chatbox.RenderUtil;
 //? >= 1.21
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
@@ -20,6 +22,8 @@ public class ChatBoxRender {
     public static boolean shouldRender = false;
     //当前选择的选项序号
     public static int selectIndex = 0;
+    //释放chatbox用到的大尺寸纹理的计时器
+    private static int tickReleaseLargeTexture = -1;
 
     //? >= 1.21 {
     public static void onHudRender(GuiGraphics guiGraphics, DeltaTracker deltaTracker) {
@@ -40,6 +44,15 @@ public class ChatBoxRender {
         if (isRenderChatBox()) {
             chatBoxScreen.tick();
             if (minecraft.player == null) ChatBoxUtil.closeDialogBox();
+        }
+        if (ChatBoxUtil.open) tickReleaseLargeTexture = 0;
+        else if (tickReleaseLargeTexture > -1 && ++tickReleaseLargeTexture >= 20 * 10) {
+            tickReleaseLargeTexture = -1;
+            for (var id : RenderUtil.largeSizeTextures) {
+                ChatBox.LOGGER.debug("Releasing large texture: {}", id);
+                minecraft.getTextureManager().release(id);
+            }
+            RenderUtil.largeSizeTextures.clear();
         }
     }
 

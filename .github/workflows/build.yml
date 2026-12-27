@@ -1,0 +1,139 @@
+name: Build ChatBox
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build ${{ matrix.version }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        version: [1.21-fabric, 1.20.1-fabric, 1.20.1-forge]
+
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: |
+            17
+            21
+
+      - uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-provider: basic
+
+      - name: 下载 ApricityMedia 依赖
+        shell: bash
+        run: |
+          # Gradle 配置项目时会加载两个平台的依赖，将 JAR 下载到对应的 POM 所在目录。
+          base_url="https://raw.githubusercontent.com/zhenshiz/mcmodwiki/master/public/downloads/apricitymedia"
+          for version in fabric-1.21.1-0.0.9 forge-1.20.1-0.0.9; do
+            dir="libs/local/ApricityMedia/$version"
+            jar="ApricityMedia-$version.jar"
+            mkdir -p "$dir"
+            curl --fail --location --silent --show-error --retry 3 --connect-timeout 15 --max-time 180 \
+              --output "$dir/$jar" "$base_url/$jar"
+          done
+
+      - name: Patch ApricityMedia Fabric Loom metadata
+        shell: bash
+        run: |
+          # ApricityMedia was built with Loom 1.17.21, while ChatBox uses 1.14.10.
+          # Patch only this build-time dependency. The published ChatBox JAR is untouched.
+          python3 - <<'PY'
+          from pathlib import Path
+          from tempfile import NamedTemporaryFile
+          from zipfile import ZipFile
+          import os
+          import re
+
+          jar = Path(
+              "libs/local/ApricityMedia/fabric-1.21.1-0.0.9/"
+              "ApricityMedia-fabric-1.21.1-0.0.9.jar"
+          )
+          source_loom = b"1.17.21"
+          target_loom = b"1.14.10"
+
+          temporary_path = None
+          try:
+              with ZipFile(jar, "r") as source:
+                  manifest_names = [
+                      info.filename
+                      for info in source.infolist()
+                      if info.filename.upper() == "META-INF/MANIFEST.MF"
+                  ]
+                  if len(manifest_names) != 1:
+                      raise RuntimeError(
+                          f"expected one manifest in {jar}, found {manifest_names}"
+                      )
+
+                  manifest_name = manifest_names[0]
+                  manifest = source.read(manifest_name)
+                  match = re.search(
+                      rb"(?m)^Fabric-Loom-Version: ([^\r\n]+)", manifest
+                  )
+                  if match is None:
+                      raise RuntimeError(f"Fabric-Loom-Version is missing from {jar}")
+                  if match.group(1) != source_loom:
+                      raise RuntimeError(
+                          f"expected Fabric-Loom-Version {source_loom.decode()} in {jar}, "
+                          f"found {match.group(1).decode()}"
+                      )
+                  patched_manifest = (
+                      manifest[: match.start(1)]
+                      + target_loom
+                      + manifest[match.end(1) :]
+                  )
+
+                  with NamedTemporaryFile(
+                      dir=jar.parent, prefix=f".{jar.name}.", suffix=".tmp", delete=False
+                  ) as temporary:
+                      temporary_path = Path(temporary.name)
+
+                  with ZipFile(temporary_path, "w") as destination:
+                      for info in source.infolist():
+                          data = (
+                              patched_manifest
+                              if info.filename == manifest_name
+                              else source.read(info.filename)
+                          )
+                          destination.writestr(info, data)
+              os.replace(temporary_path, jar)
+          finally:
+              if temporary_path is not None:
+                  temporary_path.unlink(missing_ok=True)
+
+          print(f"patched {jar} to Fabric-Loom-Version {target_loom.decode()}")
+
+      - name: Build ${{ matrix.version }}
+        shell: bash
+        run: |
+          # 仓库只包含 Gradle Wrapper 的 JAR，直接用 Java 启动。
+          gradle_wrapper() {
+            java -cp gradle/wrapper/gradle-wrapper.jar org.gradle.wrapper.GradleWrapperMain \
+              --no-daemon --no-configuration-cache \
+              -Porg.gradle.java.installations.fromEnv=JAVA_HOME_17_X64,JAVA_HOME_21_X64 "$@"
+          }
+
+          # 先让 Stonecutter 切换版本并准备源码和资源，再单独启动目标版本的构建。
+          gradle_wrapper "Set active project to ${{ matrix.version }}"
+          gradle_wrapper ":${{ matrix.version }}:build"
+
+      - name: Upload ${{ matrix.version }} JAR
+        uses: actions/upload-artifact@v7
+        with:
+          name: ChatBox-${{ matrix.version }}
+          path: |
+            versions/${{ matrix.version }}/build/libs/*.jar
+            !versions/${{ matrix.version }}/build/libs/*-sources.jar
+          if-no-files-found: error
