@@ -24,6 +24,8 @@ import net.minecraft.resources.ResourceLocation;
 import net.neoforged.neoforge.common.NeoForge;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+import org.joml.Matrix3x2f;
+import org.joml.Matrix4f;
 import org.lwjgl.glfw.GLFW;
 
 import java.util.*;
@@ -514,18 +516,38 @@ public class ChatBoxScreen extends Screen {
     public void renderBackground(@NotNull GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
     }
 
-    record RenderedText(int x, int y, FormattedText text) {}
+    record RenderedText(Matrix3x2f inverse, FormattedText text) {}
     final List<RenderedText> renderedTexts = new ArrayList<>();
 
-    public void addRenderedText(int x, int y, FormattedText text) {
-        renderedTexts.add(new RenderedText(x, y, text));
+    /** 仅记录带悬浮或点击事件片段的实际二维变换，包含窗口、局部字号以及附件父级的缩放和旋转。 */
+    public void addRenderedText(Matrix4f pose, FormattedText text) {
+        // 普通文本不会响应悬浮或点击，鼠标命中检测无需保存它的变换和文本对象。
+        if (!hasTextInteraction(text)) return;
+        var transform = new Matrix3x2f().set(pose.m00(), pose.m01(), pose.m10(), pose.m11(), pose.m30(), pose.m31());
+        if (transform.determinant() != 0) renderedTexts.add(new RenderedText(transform.invert(), text));
+    }
+
+    /** 文本渲染器传入的片段是 Component，直接读取根样式；其余 FormattedText 才回退到样式遍历。 */
+    private static boolean hasTextInteraction(FormattedText text) {
+        if (text instanceof Component component) {
+            var style = component.getStyle();
+            return style.getHoverEvent() != null || style.getClickEvent() != null;
+        }
+        return text.visit((style, ignored) ->
+                style.getHoverEvent() != null || style.getClickEvent() != null
+                        ? FormattedText.STOP_ITERATION : Optional.empty(), Style.EMPTY).isPresent();
     }
 
     private Style getComponentStyleAt(int x, int y) {
         for (int i = renderedTexts.size() - 1; i >= 0; i--) {
-            var text = renderedTexts.get(i); var font = minecraft.font;
-            if (x >= text.x() && text.y() <= y && y <= text.y() + font.lineHeight) {
-                return font.getSplitter().componentStyleAtWidth(text.text(), x - text.x());
+            var text = renderedTexts.get(i);
+            var m = text.inverse();
+            float localY = m.m01() * x + m.m11() * y + m.m21();
+            if (localY < 0 || localY >= minecraft.font.lineHeight) continue;
+            float localX = m.m00() * x + m.m10() * y + m.m20();
+            var splitter = minecraft.font.getSplitter();
+            if (localX >= 0 && localX < splitter.stringWidth(text.text())) {
+                return splitter.componentStyleAtWidth(text.text(), (int) localX);
             }
         }
         return null;

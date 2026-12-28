@@ -57,6 +57,9 @@ base {
 
 java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 
+// 保证 Windows 的默认编码不会改变中文标签、格式码和测试文本。
+tasks.withType(JavaCompile).configureEach {options.encoding = 'UTF-8'}
+
 neoForge {
     version = project.neo_version
 
@@ -94,6 +97,7 @@ neoForge {
     }
 }
 
+neoForge.addModdingDependenciesTo(sourceSets.test)
 sourceSets.main.resources { srcDir 'src/generated/resources' }
 
 dependencies {

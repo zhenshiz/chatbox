@@ -1,0 +1,47 @@
+name: 手动构建 ChatBox
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: 安装 Java 21
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      # 仓库未提交 gradle-wrapper.jar，直接安装与 gradle-wrapper.properties 一致的版本。
+      - name: 安装 Gradle
+        uses: gradle/actions/setup-gradle@v6
+        with:
+          gradle-version: '8.12'
+
+      # 本地 Maven 仓库只提交 POM，构建时将对应的 JAR 下载到同一目录。
+      - name: 下载并校验 ApricityMedia
+        working-directory: libs/local/ApricityMedia/neoforge-1.21.1-0.0.9
+        run: |
+          jar="ApricityMedia-neoforge-1.21.1-0.0.9.jar"
+          curl --fail --location --silent --show-error --retry 3 --output "$jar" \
+            "https://raw.githubusercontent.com/zhenshiz/mcmodwiki/master/public/downloads/apricitymedia/$jar"
+          echo "8a7383ff4fde29ae6e07ba3f75393b4370fa01f03b3c7d665aac327d7910b362  $jar" | sha256sum --check
+
+      - name: 构建项目
+        run: gradle build --no-daemon
+
+      - name: 上传构建产物
+        uses: actions/upload-artifact@v7
+        with:
+          name: chatbox-neoforge
+          path: build/libs/
+          if-no-files-found: error

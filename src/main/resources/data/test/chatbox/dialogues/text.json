@@ -1,0 +1,97 @@
+{
+  "$introduce": "文本效果测试。建议使用 16:9 窗口，在屏幕模式下测试悬浮与点击。",
+  "theme": "test:default",
+  "isScreen": true,
+  "isPause": false,
+  "dialogues": {
+    "start": [
+      {
+        "dialogBox": {
+          "name": "01 / 10  局部缩放",
+          "text": "正常  <scale 2 2>放大  正常  <scale 2 0.5>缩小  正常\n只有「放大」和「缩小」改变字号。点击继续。"
+        }
+      },
+      {
+        "dialogBox": {
+          "name": "02 / 10  全文缩放与恢复",
+          "text": "<scale - 1.5>一倍半  <scale 2 2.5>重点  恢复一倍半\n<scale -3 0.75>从这里起缩小，<scale - 1>从这里起恢复正常。"
+        }
+      },
+      {
+        "dialogBox": {
+          "name": "03 / 10  范围交叉",
+          "text": "<scale 5 2>A<scale 2 3>BCDEF    <scale 2 2>A<scale 3 1.5>BCDEF\n左侧倍率依次为 2、3、3、2、2、1。右侧为 2、1.5、1.5、1.5、1、1。"
+        }
+      },
+      {
+        "dialogBox": {
+          "name": "04 / 10  嵌套组件与交互",
+          "text": {
+            "text": "欢迎来到<scale 3 2><ruby 3 Gensokyo>",
+            "extra": [
+              {
+                "text": "幻", "color": "red", "bold": true,
+                "extra": [{"text": "想", "color": "aqua"}]
+              },
+              {
+                "text": "乡", "color": "gold",
+                "hoverEvent": {"action": "show_text", "value": "命中金色的「乡」"},
+                "clickEvent": {"action": "copy_to_clipboard", "value": "幻想乡"}
+              },
+              {"text": "！\n前两字加粗，三字共用一条注音。悬停「乡」看提示，点击可复制「幻想乡」。"}
+            ]
+          }
+        }
+      },
+      {
+        "dialogBox": {
+          "name": "05 / 10  数组与拆开的标签",
+          "text": [
+            {"text": "两组文字应大小一致，注音都在正上方。\n<sc"},
+            {"text": "ale 2 1.5><ru"},
+            {"text": "by 2 moon>月", "color": "yellow"},
+            {"text": "亮", "color": "aqua"},
+            {"text": "    <ruby 2 stars><scale 2 1.5>星星"}
+          ]
+        }
+      },
+      {
+        "dialogBox": {
+          "name": "06 / 10  占位符与格式码",
+          "text": "你好，@s！  <ruby 3 玩家名><scale 3 1.5>§a玩§b家§e名§r\n<scale 3 2>A B恢复正常。空格占一个字符，颜色码不占字符。\n<scale 2 1.5>甲\n乙丙。换行不占字符，只有甲乙放大。"
+        }
+      },
+      {
+        "dialogBox": {
+          "name": "07 / 10  混合字号与慢速打字",
+          "text": {
+            "text": "看这三个字  <ruby 3 shan hai jing>山<scale 1 2.5>海经  。\n等「经」出现才显示注音，整行基线应保持稳定。",
+            "typewriter": true,
+            "charPerSecond": 6
+          }
+        }
+      },
+      {
+        "dialogBox": {
+          "name": "08 / 10  自动换行",
+          "text": {
+            "text": "默认主题下，末尾四个大字应连同注音一起换到下一行。\n一二三四五六七八九十一二三四五六七八九十一二三四五六七八九十一二三四五六七八九十一二三四五<scale 4 2><ruby 4 together>整体换行，然后恢复正常。",
+            "typewriter": false
+          }
+        }
+      },
+      {
+        "dialogBox": {
+          "name": "09 / 10  下限与特殊长度",
+          "text": "前两组应同样小  <scale 4 0.01>ABCD  <scale 4 0.25>ABCD\n<scale 0 3>零长度保持原样。<scale 99 1.5>长度超出时放大到句尾。"
+        }
+      },
+      {
+        "dialogBox": {
+          "name": "10 / 10  上限  ·  两个 A 应等大，点击结束",
+          "text": {"text": "<scale 1 10>A  <scale 1 20>A", "typewriter": false}
+        }
+      }
+    ]
+  }
+}
