@@ -12,6 +12,7 @@
     "client.MinecraftMixin",
     "client.MouseHandlerMixin",
     "client.SimpleTextureMixin",
+    "client.TextureManagerMixin",
     "client.TETradeScreenMixin"
   ],
   "injectors": {

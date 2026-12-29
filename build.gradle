@@ -101,6 +101,9 @@ neoForge.addModdingDependenciesTo(sourceSets.test)
 sourceSets.main.resources { srcDir 'src/generated/resources' }
 
 dependencies {
+    testImplementation "org.junit.jupiter:junit-jupiter:5.10.0"
+    testRuntimeOnly "org.junit.platform:junit-platform-launcher:1.10.0"
+
     implementation('org.java-websocket:Java-WebSocket:1.6.0') { transitive = false }
     jarJar('org.java-websocket:Java-WebSocket:1.6.0') { transitive = false }
     additionalRuntimeClasspath('org.java-websocket:Java-WebSocket:1.6.0') { transitive = false }
@@ -115,6 +118,10 @@ dependencies {
     compileOnly "maven.modrinth:terra-entity:${terra_entity_version}"
     compileOnly "maven.modrinth:watermedia:${watermedia_version}"
     implementation "local:ApricityMedia:neoforge-1.21.1-0.0.9"
+}
+
+test {
+    useJUnitPlatform()
 }
 
 tasks.withType(ProcessResources).configureEach {
