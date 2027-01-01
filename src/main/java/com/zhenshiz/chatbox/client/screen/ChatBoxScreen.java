@@ -1,6 +1,7 @@
 package com.zhenshiz.chatbox.client.screen;
 
 import com.zhenshiz.chatbox.Config;
+import com.zhenshiz.chatbox.client.ChatBoxRender;
 import com.zhenshiz.chatbox.component.*;
 import com.zhenshiz.chatbox.component.data.CompEvtWrapper;
 import com.zhenshiz.chatbox.component.data.ComponentEvent;
@@ -91,7 +92,7 @@ public class ChatBoxScreen extends Screen {
     }
 
     public ChatBoxScreen setChatOptions(List<ChatOption> chatOptions) {
-        if (chatOptions != null) this.chatOptions = chatOptions;
+        this.chatOptions = chatOptions == null ? List.of() : chatOptions;
         return this;
     }
 
@@ -235,7 +236,9 @@ public class ChatBoxScreen extends Screen {
 
     /**@return 不因指令隐藏的选项数量*/
     public int getRenderOptionCount() {
-        return chatOptions.stream().filter(option -> !option.hiddenByCommand()).toList().size();
+        int count = 0;
+        for (var option : chatOptions) if (!option.hiddenByCommand()) count++;
+        return count;
     }
 
     private List<AbstractComponent<?>> getRenderList(boolean isScreen) {
@@ -248,6 +251,8 @@ public class ChatBoxScreen extends Screen {
                 option.renderIndex = i++;
                 list.add(option);
             }
+            // 条件检查和指令可能在对话开始后改变选项的可见性。
+            if (!isScreen) ChatBoxRender.selectOption(ChatBoxRender.selectIndex);
         }
         list.addAll(hideDialogBox ?
                 portraits.stream().filter(portrait -> portrait.renderOrder < dialogBox.renderOrder).toList() : portraits);
@@ -495,11 +500,8 @@ public class ChatBoxScreen extends Screen {
     }
 
     private boolean shouldFastForward() {
-        if (fastForward) return true;
-        if (hasControlDown() && fastForwardButton() != null) {
-            return isScreen ? !debug : keyPromptRender.visible;
-        }
-        return false;
+        if (!isScreen) return ChatBoxRender.shouldFastForward();
+        return fastForward || (hasControlDown() && fastForwardButton() != null && !debug);
     }
 
     @Override

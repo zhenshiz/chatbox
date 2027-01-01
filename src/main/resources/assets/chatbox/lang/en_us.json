@@ -14,10 +14,10 @@
   "chatbox.configuration.disable_mouse_scroll": "Disable mouse scroll",
   "chatbox.configuration.is_stop_terra_dialog": "Whether to block TerraNpc's dialogue system",
 
-  "chatbox.key.right_click": "Confirm",
+  "chatbox.key.right_click": "Tap to confirm",
   "chatbox.key.scroll": "Toggle options",
   "chatbox.key.esc": "Close dialog",
-  "chatbox.key.ctrl": "Fast-forward",
+  "chatbox.key.ctrl": "Hold alone to fast-forward",
   "chatbox.key.f6": "Autoplay",
 
   "chatbox.button.log": "log",

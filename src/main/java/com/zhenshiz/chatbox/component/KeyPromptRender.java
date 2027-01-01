@@ -27,7 +27,9 @@ public class KeyPromptRender extends AbstractComponent<KeyPromptRender> {
     static Component keyCtrl = Component.translatable("chatbox.key.ctrl");
     static Component keyF6 = Component.translatable("chatbox.key.f6");
     static long lastCacheTime;
-    static float cachedWidth;
+    private static int baseTextWidth;
+    private static int escWidth;
+    private static int ctrlWidth;
 
     @Override
     public String getId() {return "key_prompt";}
@@ -56,18 +58,18 @@ public class KeyPromptRender extends AbstractComponent<KeyPromptRender> {
     @Override
     public float realWidth() {
         long currentTime = System.currentTimeMillis();
-        if (currentTime - lastCacheTime < 1000) return cachedWidth;
-        lastCacheTime = currentTime;
-
-        Font font = minecraft.font;
-        cachedWidth = 2 * this.mouseTextureWidth + 8
-                + font.width(keyRightClick) + font.width(keyScroll)
-                + 10 + font.width("Esc") + font.width(keyEsc)
-                + 6 + font.width("F6") + font.width(keyF6);
-        if (ChatBoxUtil.chatBoxScreen.fastForwardButton() != null) {
-            cachedWidth += 10 + font.width(ctrl) + font.width(keyCtrl);
+        // 只缓存文字宽度，切换对话时按当前可用的按键即时布局。
+        if (currentTime - lastCacheTime >= 1000) {
+            lastCacheTime = currentTime;
+            Font font = minecraft.font;
+            baseTextWidth = font.width(keyRightClick) + font.width(keyScroll)
+                    + 6 + font.width("F6") + font.width(keyF6);
+            escWidth = 10 + font.width("Esc") + font.width(keyEsc);
+            ctrlWidth = 10 + font.width(ctrl) + font.width(keyCtrl);
         }
-        return cachedWidth;
+        return 2 * mouseTextureWidth + 8 + baseTextWidth
+                + (ChatBoxUtil.chatBoxScreen.isEsc ? escWidth : 0)
+                + (ChatBoxUtil.chatBoxScreen.fastForwardButton() != null ? ctrlWidth : 0);
     }
 
     @Override
@@ -98,16 +100,17 @@ public class KeyPromptRender extends AbstractComponent<KeyPromptRender> {
             drawText(guiGraphics, (int) (x + mouseTextureWidth + 2), textY, keyScroll);
             x += (int) (mouseTextureWidth + font.width(keyScroll) + 4);
 
-            //esc
-            drawKeyBoardKey(guiGraphics, x, textY, "Esc", false);
-            drawText(guiGraphics, x + font.width("Esc") + 6, textY, keyEsc);
-            x += 10 + font.width("Esc") + font.width(keyEsc);
+            if (ChatBoxUtil.chatBoxScreen.isEsc) {
+                drawKeyBoardKey(guiGraphics, x, textY, "Esc", false);
+                drawText(guiGraphics, x + font.width("Esc") + 6, textY, keyEsc);
+                x += escWidth;
+            }
 
             //ctrl
             if (ChatBoxUtil.chatBoxScreen.fastForwardButton() != null) {
                 drawKeyBoardKey(guiGraphics, x, textY, ctrl, false);
                 drawText(guiGraphics, x + font.width(ctrl) + 6, textY, keyCtrl);
-                x += 10 + font.width(ctrl) + font.width(keyCtrl);
+                x += ctrlWidth;
             }
 
             //f6
