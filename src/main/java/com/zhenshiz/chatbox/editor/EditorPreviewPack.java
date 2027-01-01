@@ -2,6 +2,7 @@ package com.zhenshiz.chatbox.editor;
 
 import com.google.gson.JsonObject;
 import com.zhenshiz.chatbox.ChatBox;
+import com.zhenshiz.chatbox.client.texture.GifDecoder;
 import net.minecraft.SharedConstants;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
@@ -59,12 +60,19 @@ public final class EditorPreviewPack {
 
     static void upload(String id, String encoded) throws Exception {
         ResourceLocation location = ChatBox.parseId(id);
-        if (!location.getPath().startsWith("textures/") || !location.getPath().matches(".*\\.(png|jpg|jpeg)$")) {
+        String type = EditorTextureCatalog.imageType(location);
+        if (type == null) {
             throw new IllegalArgumentException("Only texture images can be uploaded");
         }
         path(location);
         byte[] bytes = Base64.getDecoder().decode(encoded);
         if (bytes.length > 8 * 1024 * 1024) throw new IllegalArgumentException("Image exceeds 8 MiB");
+        if ("gif".equals(type)) {
+            // 保留经过校验的原始动画，转成 PNG 会丢掉首帧以外的内容。
+            GifDecoder.validate(bytes);
+            write(location, bytes);
+            return;
+        }
         try (var input = ImageIO.createImageInputStream(new ByteArrayInputStream(bytes))) {
             var readers = ImageIO.getImageReaders(input);
             if (!readers.hasNext()) throw new IllegalArgumentException("Invalid image");
@@ -101,7 +109,8 @@ public final class EditorPreviewPack {
                 dirty = true;
             }
         }
-        if (!dirty) return CompletableFuture.completedFuture(null);
+        // 退出游戏也会触发预览清理。此时只删除临时文件，避免重载线程访问正在释放的字体和纹理。
+        if (!dirty || !Minecraft.getInstance().isRunning()) return CompletableFuture.completedFuture(null);
         dirty = false;
         return Minecraft.getInstance().reloadResourcePacks().whenComplete((ignored, error) -> { if (error != null) dirty = true; });
     }

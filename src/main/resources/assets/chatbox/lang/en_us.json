@@ -19,10 +19,10 @@
   "text.autoconfig.chatbox_config.option.disableMouseScroll.@Tooltip": "Disable mouse scroll action in the chatbox screen (scroll up for log, down as mouse click)",
   "text.autoconfig.chatbox_config.option.isStopTerraDialog":"Whether to block TerraNpc's dialogue system",
 
-  "chatbox.key.right_click": "Confirm",
+  "chatbox.key.right_click": "Tap to confirm",
   "chatbox.key.scroll": "Toggle options",
   "chatbox.key.esc": "Close dialog",
-  "chatbox.key.ctrl": "Fast-forward",
+  "chatbox.key.ctrl": "Hold alone to fast-forward",
   "chatbox.key.f6": "Autoplay",
 
   "chatbox.button.log": "log",

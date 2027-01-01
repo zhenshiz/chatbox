@@ -22,11 +22,12 @@ repositories {
     maven("https://maven.parchmentmc.org") { name = "ParchmentMC" }
     maven("https://maven.shedaniel.me/") { name = "Cloth Config API" }
     maven("https://api.modrinth.com/maven") {name = "Modrinth"}
-    maven("https://cursemaven.com") {name = "CurseForge"}
 }
 
 dependencies {
     annotationProcessor("org.spongepowered:mixin:0.8.5:processor")
+    // LegacyForge 的测试编译路径不包含客户端的 GLFW 按键常量。
+    testCompileOnly("org.lwjgl:lwjgl-glfw:3.3.1")
     modImplementation("me.shedaniel.cloth:cloth-config-forge:${property("deps.cloth-config")}")
     modImplementation("maven.modrinth:watermedia:${property("deps.watermedia")}")
     modCompileOnly("local:ApricityMedia:forge-1.20.1-0.0.9")
@@ -34,8 +35,6 @@ dependencies {
     jarJar(implementation("org.mvel:mvel2:2.5.0.Final") {})
 
     jarJar(implementation("org.java-websocket:Java-WebSocket:1.6.0") { isTransitive = false })
-
-    modCompileOnly("curse.maven:apricityui-1470115:${property("deps.apricityui")}")
 
     compileOnly("maven.modrinth:rhino:${property("deps.rhino")}")
     compileOnly("maven.modrinth:kubejs:${property("deps.kubejs")}")

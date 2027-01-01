@@ -365,13 +365,14 @@ public final class EditorBridgeClient {
         JsonObject result;
         if (kind.equals("item")) result = renderItem(id, customData);
         else if (kind.equals("texture")) {
-            if (!id.getPath().startsWith("textures/") || !id.getPath().matches(".*\\.(png|jpg|jpeg)$")) throw new IllegalArgumentException("Invalid texture resource");
+            String type = EditorTextureCatalog.imageType(id);
+            if (type == null) throw new IllegalArgumentException("Invalid texture resource");
             var resource = mc.getResourceManager().getResource(id).orElseThrow(() -> new IllegalArgumentException("Texture not found: " + id));
             try (InputStream input = resource.open()) {
                 byte[] bytes = input.readNBytes(8 * 1024 * 1024 + 1);
                 if (bytes.length > 8 * 1024 * 1024) throw new IllegalArgumentException("Texture exceeds 8 MiB");
                 result = new JsonObject();
-                result.addProperty("url", "data:image/" + (id.getPath().endsWith("png") ? "png" : "jpeg") + ";base64," + Base64.getEncoder().encodeToString(bytes));
+                result.addProperty("url", "data:image/" + type + ";base64," + Base64.getEncoder().encodeToString(bytes));
                 result.addProperty("source", resource.sourcePackId());
             }
         } else throw new IllegalArgumentException("Unknown image kind");

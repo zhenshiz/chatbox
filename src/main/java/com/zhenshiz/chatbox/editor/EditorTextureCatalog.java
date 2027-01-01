@@ -13,8 +13,18 @@ import java.util.TreeMap;
 final class EditorTextureCatalog {
     private EditorTextureCatalog() { }
 
+    /** 资源列表、网页缩略图和预览上传共用同一套格式判断。 */
+    static String imageType(ResourceLocation id) {
+        String path = id.getPath();
+        if (!path.startsWith("textures/")) return null;
+        if (path.endsWith(".png")) return "png";
+        if (path.endsWith(".jpg") || path.endsWith(".jpeg")) return "jpeg";
+        if (path.endsWith(".gif")) return "gif";
+        return null;
+    }
+
     /**
-     * 列出已启用的压缩包或目录资源包中实际生效的 PNG 和 JPEG 贴图。
+     * 列出已启用的压缩包或目录资源包中实际生效的 PNG、JPEG 和 GIF 贴图。
      *
      * <p>只读取资源索引，图片内容按需获取。
      * 忽略被更高优先级资源包覆盖或被资源过滤器屏蔽的贴图。
@@ -29,8 +39,7 @@ final class EditorTextureCatalog {
                 .forEach(pack -> {
                     for (String namespace : pack.getNamespaces(PackType.CLIENT_RESOURCES)) {
                         pack.listResources(PackType.CLIENT_RESOURCES, namespace, "textures", (id, input) -> {
-                            String path = id.getPath();
-                            if (!path.endsWith(".png") && !path.endsWith(".jpg") && !path.endsWith(".jpeg")) return;
+                            if (imageType(id) == null) return;
                             manager.getResource(id).filter(resource -> resource.sourcePackId().equals(pack.packId()))
                                     .ifPresent(resource -> textures.put(id, resource.sourcePackId()));
                         });

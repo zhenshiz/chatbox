@@ -14,7 +14,8 @@
     "client.MinecraftMixin",
     "client.MouseHandlerMixin",
     "client.ScreenMixin",
-    "client.SimpleTextureMixin"
+    "client.SimpleTextureMixin",
+    "client.TextureManagerMixin"
   ],
   "injectors": {
     "defaultRequire": 1

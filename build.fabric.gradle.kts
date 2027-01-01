@@ -8,6 +8,8 @@ plugins {
 }
 
 tasks.named<ProcessResources>("processResources") {
+    dependsOn("stonecutterGenerate")
+
     fun prop(name: String) = project.property(name) as String
 
     val props = HashMap<String, String>().apply {
@@ -39,7 +41,6 @@ repositories {
     maven("https://maven.shedaniel.me/")
     maven("https://maven.terraformersmc.com/releases/") { name = "TerraformersMC" }
     maven("https://api.modrinth.com/maven") {name = "Modrinth"}
-    maven("https://cursemaven.com") {name = "CurseForge"}
 }
 
 dependencies {
@@ -66,8 +67,6 @@ dependencies {
     include(implementation("org.mvel:mvel2:2.5.0.Final") {})
 
     include(implementation("org.java-websocket:Java-WebSocket:1.6.0") { isTransitive = false })
-
-    modCompileOnly("curse.maven:apricityui-1470115:${property("deps.apricityui")}")
 }
 
 fabricApi {

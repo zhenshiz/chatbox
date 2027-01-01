@@ -199,6 +199,9 @@ public class ChatBoxUtil {
             //添加历史聊天记录
             historicalDialogue.addHistoricalInfo(dialoguesResourceLocation, group, index, box.name, box.text);
 
+            // 翻页时允许连续快进，但上一句按下的右键不能确认新台词或选项。
+            if (isScreen || !open) ChatBoxRender.resetInput();
+            else ChatBoxRender.cancelClick();
             open = true;
             if (isScreen) {
                 if (!EditorPreview.isActive() || minecraft.screen != chatBoxScreen) minecraft.setScreen(chatBoxScreen);
@@ -222,6 +225,7 @@ public class ChatBoxUtil {
             EditorPreview.stop();
             return;
         }
+        ChatBoxRender.resetInput();
         if (isScreen) minecraft.setScreen(null); else ChatBoxRender.shouldRender = false;
         open = false;
         minecraft.options.hideGui = wasHideGui;

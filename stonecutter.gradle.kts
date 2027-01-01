@@ -10,6 +10,16 @@ plugins {
 
 stonecutter active "1.21-fabric"
 
+subprojects {
+    pluginManager.withPlugin("java") {
+        dependencies {
+            add("testImplementation", "org.junit.jupiter:junit-jupiter:5.10.0")
+            add("testRuntimeOnly", "org.junit.platform:junit-platform-launcher:1.10.0")
+        }
+        tasks.withType<Test>().configureEach { useJUnitPlatform() }
+    }
+}
+
 stonecutter parameters {
     constants.match(node.metadata.project.substringAfterLast('-'), "fabric", "neoforge", "forge")
     filters.include("**/*.fsh", "**/*.vsh")

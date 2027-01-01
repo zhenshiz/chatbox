@@ -75,6 +75,4 @@ public class ChatBox/*? fabric {*/ implements ModInitializer/*?}*/ {
     public static boolean isModLoaded(String modId) {
         return PLATFORM.isModLoaded(modId);
     }
-
-    public static boolean isApricityUILoaded() {return isModLoaded("apricityui");}
 }

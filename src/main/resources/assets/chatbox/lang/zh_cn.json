@@ -19,10 +19,10 @@
   "text.autoconfig.chatbox_config.option.disableMouseScroll.@Tooltip": "禁用对话框屏幕的：向上滚动到历史记录，向下滚动同鼠标点击",
   "text.autoconfig.chatbox_config.option.isStopTerraDialog":"是否阻拦TerraNpc的对话系统",
 
-  "chatbox.key.right_click": "确定",
+  "chatbox.key.right_click": "点按确认",
   "chatbox.key.scroll": "切换选项",
   "chatbox.key.esc": "关闭对话框",
-  "chatbox.key.ctrl": "快进对话",
+  "chatbox.key.ctrl": "单独长按快进",
   "chatbox.key.f6": "自动播放",
 
   "chatbox.button.log": "历史记录",

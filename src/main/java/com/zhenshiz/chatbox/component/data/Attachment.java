@@ -52,7 +52,7 @@ public class Attachment {
             case "texture" -> {
                 var value = a.value.getAsString();
                 if (value.isEmpty()) return;
-                if (!RenderUtil.tryRenderGif(guiGraphics, value, ox + a.x, oy + a.y, a.width, a.height)) RenderUtil.renderImageInner(guiGraphics, ChatBox.parseId(value), ox + a.x, oy + a.y, 1, 1, a.width, a.height);
+                RenderUtil.renderImageInner(guiGraphics, ChatBox.parseId(value), ox + a.x, oy + a.y, 1, 1, a.width, a.height);
             }
             case "text" -> {
                 if (chatBoxText == null) chatBoxText = ChatBoxText.of(value);

@@ -14,6 +14,7 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
+import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 
 public class ChatBoxClient implements ClientModInitializer {
@@ -45,6 +46,7 @@ public class ChatBoxClient implements ClientModInitializer {
     private void registerRenderEvents() {
         HudRenderCallback.EVENT.register(ChatBoxRender::onHudRender);
         ClientTickEvents.END_CLIENT_TICK.register(ChatBoxRender::onEndTick);
+        ScreenEvents.BEFORE_INIT.register((client, screen, width, height) -> ChatBoxRender.resetInput());
         InputEvent.KEY.register(ChatBoxRender::onKey);
         InputEvent.MouseButton.POST.register(ChatBoxRender::mousePost);
         InputEvent.MOUSE_SCROLLING.register(ChatBoxRender::onMouseScroll);
@@ -53,7 +55,10 @@ public class ChatBoxClient implements ClientModInitializer {
     private void registerEditorEvents() {
         CommandRegistrationCallback.EVENT.register(((dispatcher, access, e) -> EditorBridgeClient.commands(dispatcher)));
         ClientTickEvents.END_CLIENT_TICK.register(mc -> EditorBridgeClient.tick());
-        ClientPlayConnectionEvents.DISCONNECT.register(((handler, client) -> EditorBridgeClient.logout()));
+        ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
+            ChatBoxRender.resetInput();
+            EditorBridgeClient.logout();
+        });
     }
 //?}
 //? forge {
@@ -64,13 +69,17 @@ import com.zhenshiz.chatbox.editor.EditorPreviewPack;
 import me.shedaniel.autoconfig.AutoConfig;
 import me.shedaniel.autoconfig.serializer.Toml4jConfigSerializer;
 import net.minecraft.client.Minecraft;
+import net.minecraft.world.InteractionHand;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
 import net.minecraftforge.client.event.InputEvent;
 import net.minecraftforge.client.event.RegisterClientCommandsEvent;
 import net.minecraftforge.client.event.RenderGuiEvent;
+import net.minecraftforge.client.event.ScreenEvent;
 import net.minecraftforge.event.AddPackFindersEvent;
 import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.event.entity.player.PlayerInteractEvent;
+import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
@@ -111,6 +120,28 @@ public class ChatBoxClient {
         if (ChatBoxRender.onMouseScroll(0, event.getScrollDelta(), event.isLeftDown(), event.isMiddleDown(), event.isRightDown(), event.getMouseX(), event.getMouseY())) event.setCanceled(true);
     }
 
+    @SubscribeEvent(priority = EventPriority.LOWEST, receiveCanceled = true)
+    public static void onUseKey(InputEvent.InteractionKeyMappingTriggered event) {
+        if (!event.isUseItem()) return;
+        if (event.isCanceled()) ChatBoxRender.cancelClick();
+        else if (event.getHand() == InteractionHand.MAIN_HAND) ChatBoxRender.beginUse();
+    }
+
+    // Forge 取消交互时仍可能返回 PASS，不能仅凭原版返回值判断。
+    @SubscribeEvent(priority = EventPriority.LOWEST, receiveCanceled = true)
+    public static void onInteract(PlayerInteractEvent event) {
+        if (!event.isCanceled() || event.getEntity() != Minecraft.getInstance().player) return;
+        if (event instanceof PlayerInteractEvent.RightClickBlock || event instanceof PlayerInteractEvent.RightClickItem
+                || event instanceof PlayerInteractEvent.EntityInteract || event instanceof PlayerInteractEvent.EntityInteractSpecific) {
+            ChatBoxRender.cancelClick();
+        }
+    }
+
+    @SubscribeEvent
+    public static void onScreenOpening(ScreenEvent.Opening event) {
+        ChatBoxRender.resetInput();
+    }
+
     @SubscribeEvent
     public static void commands(RegisterClientCommandsEvent event) {
         EditorBridgeClient.commands(event.getDispatcher());
@@ -118,6 +149,7 @@ public class ChatBoxClient {
 
     @SubscribeEvent
     public static void logout(ClientPlayerNetworkEvent.LoggingOut event) {
+        ChatBoxRender.resetInput();
         EditorBridgeClient.logout();
     }
 
